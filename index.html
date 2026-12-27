@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agnes 港風重訓紀錄與自我診斷室</title>
+  <title>Agnes 港風重訓紀錄室</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px 12px 60px; background: #FDF6E3; font-family: sans-serif; color: #1E2421; }
@@ -19,21 +19,18 @@
     .pill.on { background: #184E3B; color: #FFF; }
     .pill.warn.on { background: #D93829; color: #FFF; }
     .btn { padding: 10px 14px; border: 2.5px solid #1E2421; border-radius: 10px; background: #184E3B; color: #FFF; font-weight: bold; cursor: pointer; font-size: 0.92rem; }
-    .btn-blue { background: #1D5B8C; color: #FFF; width: 100%; margin-top: 8px; }
+    .btn-blue { background: #1D5B8C; color: #FFF; width: 100%; margin-top: 10px; }
     .btn-gold { background: #F4A900; color: #1E2421; width: 100%; margin-top: 8px; }
     .btn-sm { padding: 4px 8px; border: 1.5px solid #1E2421; border-radius: 6px; background: #FFF; font-weight: bold; cursor: pointer; font-size: 0.8rem; margin-top: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
     th { background: #184E3B; color: #FFF; padding: 6px; border: 1.5px solid #1E2421; }
     td { padding: 6px; border: 1.5px solid #1E2421; font-weight: bold; text-align: center; }
-    .ctrl-box { background: #FFF9EB; border: 2px solid #1E2421; border-radius: 10px; padding: 10px; margin-top: 8px; }
-    .chip { display: inline-block; padding: 4px 10px; border-radius: 99px; color: #FFF; font-size: 0.82rem; font-weight: bold; margin: 3px; border: 1.5px solid #1E2421; cursor: pointer; }
-    .diag-box { background: #FFF8E7; border: 2px solid #184E3B; border-left: 6px solid #184E3B; border-radius: 8px; padding: 10px; font-size: 0.88rem; line-height: 1.5; margin-bottom: 10px; white-space: pre-line; }
     .hist-box { border: 2px solid #1E2421; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #FFF; font-size: 0.86rem; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hd">🏮 Agnes 港風重訓紀錄與自我診斷室</div>
+  <div class="hd">🏮 Agnes 港風重訓紀錄室</div>
 
   <div class="card">
     <div class="title"><span>1. 基本資訊與課前狀態</span><span style="font-size:0.75rem;color:#D93829;">● 獨立填寫・自動暫存</span></div>
@@ -73,53 +70,17 @@
       <thead><tr><th>日期</th><th>部位</th><th>動作</th><th>組數次數</th><th>公斤</th><th>刪</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
-  </div>
 
-  <div class="card">
-    <div class="title"><span>3. 課後痠痛部位快選（選填）</span><span id="mCount">已標記 0 處</span></div>
-    <div class="row" id="muscleBtns">
-      <button type="button" class="pill" onclick="pickPart('臀大肌')">臀大肌</button>
-      <button type="button" class="pill" onclick="pickPart('股四頭肌')">股四頭肌</button>
-      <button type="button" class="pill" onclick="pickPart('腿後肌群')">腿後肌群</button>
-      <button type="button" class="pill" onclick="pickPart('背闊肌')">背闊肌</button>
-      <button type="button" class="pill" onclick="pickPart('上斜方肌')">上斜方肌</button>
-      <button type="button" class="pill" onclick="pickPart('下背豎脊肌')">下背豎脊肌</button>
-      <button type="button" class="pill" onclick="pickPart('胸大肌')">胸大肌</button>
-      <button type="button" class="pill" onclick="pickPart('前三角肌')">前三角肌</button>
-      <button type="button" class="pill" onclick="pickPart('核心腹肌')">核心腹肌</button>
-    </div>
-
-    <div class="ctrl-box">
-      <div id="editTitle" style="font-weight:bold;color:#184E3B;font-size:0.9rem;">👆 點選上方部位按鈕設定痠痛度</div>
-      <div id="editPanel" style="display:none;margin-top:8px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="font-size:0.85rem;font-weight:bold;">痠痛度：</span>
-          <input type="range" id="sSlider" min="1" max="10" value="6" style="flex:1;" oninput="setScore(this.value)">
-          <strong id="sVal" style="background:#F4A900;padding:2px 8px;border-radius:6px;border:1.5px solid #1E2421;">6/10</strong>
-        </div>
-        <div class="row" id="gFeel">
-          <button type="button" class="pill on" onclick="setFeel(this,'正常酸爽')">💦 正常酸爽</button>
-          <button type="button" class="pill" onclick="setFeel(this,'泵感十足')">🔥 泵感十足</button>
-          <button type="button" class="pill warn" onclick="setFeel(this,'緊繃卡住')">⚡ 緊繃卡住</button>
-          <button type="button" class="pill warn" onclick="setFeel(this,'關節微刺')">⚠️ 關節微刺</button>
-        </div>
-      </div>
-      <div id="chipBox" style="margin-top:6px;"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="title"><span>4. 自我診斷・寄信回傳・存檔</span></div>
-    <div class="diag-box" id="diagBox">💡 點選痠痛部位後，系統會自動產生恢復與代償診斷建議。</div>
     <button type="button" class="btn btn-blue" onclick="sendToEmail()">✉️ 一鍵寄信回傳給 Agnes（riaart.yummy@gmail.com）</button>
     <button type="button" class="btn btn-gold" onclick="archiveRecord()">💾 儲存至本機歷史紀錄（並清空準備下次）</button>
   </div>
 
   <div class="card">
-    <div class="title"><span>5. 本機歷史訓練紀錄</span><span id="hCount">0 筆</span></div>
+    <div class="title"><span>3. 本機歷史訓練紀錄</span><span id="hCount">0 筆</span></div>
     <div id="hList" style="color:#777;font-size:0.86rem;">目前尚無已儲存的歷史紀錄</div>
   </div>
 </div>
 <script src="app.js"></script>
 </body>
 </html>
+
