@@ -1,4 +1,4 @@
-var TARGET_EMAIL = 'riaart.yummy@gmail.com';
+var WEB3_KEY = 'de12375a-179e-4e63-880d-281cbcecb452';
 var rowsData = new Array();
 var histData = new Array();
 
@@ -124,13 +124,48 @@ function formatRecordText(rec) {
   return txt;
 }
 
-function submitViaFormSubmit(subject, bodyText) {
-  var f = document.getElementById('fsForm');
+function sendViaWeb3(subject, bodyText, btnEl) {
+  var oldLabel = btnEl ? btnEl.innerText : '';
+  if (btnEl) {
+    btnEl.innerText = '⏳ 正在直接送出至 Agnes 信箱...';
+    btnEl.disabled = true;
+  }
+
   var slash = String.fromCharCode(47);
-  f.action = 'https:' + slash + slash + 'formsubmit.co' + slash + TARGET_EMAIL;
-  document.getElementById('fsSubject').value = subject;
-  document.getElementById('fsBody').value = bodyText;
-  f.submit();
+  var endpoint = 'https:' + slash + slash + 'https://web3forms.com' + slash + 'submit';
+
+  fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      access_key: WEB3_KEY,
+      subject: subject,
+      from_name: 'Agnes 港風重訓紀錄室',
+      message: bodyText
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (btnEl) {
+      btnEl.innerText = oldLabel;
+      btnEl.disabled = false;
+    }
+    if (data.success) {
+      alert('✅ 已成功寄出到 Agnes 的信箱（riaart.yummy@gmail.com）！');
+    } else {
+      alert('⚠️ 傳送失敗：' + (data.message || '請稍後再試'));
+    }
+  })
+  .catch(function() {
+    if (btnEl) {
+      btnEl.innerText = oldLabel;
+      btnEl.disabled = false;
+    }
+    alert('❌ 網路連線異常，請確認網路暢通後重試。');
+  });
 }
 
 function sendCurrentToEmail() {
@@ -144,14 +179,15 @@ function sendCurrentToEmail() {
     rows: rowsData
   };
   var subject = '【重訓課表紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  submitViaFormSubmit(subject, formatRecordText(rec));
+  var btn = document.querySelector('.btn-blue');
+  sendViaWeb3(subject, formatRecordText(rec), btn);
 }
 
 function sendHistItemToEmail(i) {
   var rec = histData.at(i);
   if (!rec) return;
   var subject = '【重訓歷史紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  submitViaFormSubmit(subject, formatRecordText(rec));
+  sendViaWeb3(subject, formatRecordText(rec), null);
 }
 
 function sendAllHistToEmail() {
@@ -163,7 +199,7 @@ function sendAllHistToEmail() {
     allBody += '第 ' + (i + 1) + ' 筆紀錄\n';
     allBody += formatRecordText(histData.at(i)) + '\n';
   }
-  submitViaFormSubmit(subject, allBody);
+  sendViaWeb3(subject, allBody, null);
 }
 
 function archiveRecord() {
@@ -237,3 +273,4 @@ function delHist(i) {
 }
 
 loadAll();
+
