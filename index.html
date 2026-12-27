@@ -1,30 +1,849 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agnes 測試頁面</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Agnes 港風重訓紀錄與自我診斷室</title>
   <style>
-    body { background: #FDF6E3; font-family: sans-serif; padding: 20px; }
-    .pill { padding: 8px 16px; border: 2px solid #1E2421; border-radius: 20px; background: #FFF; cursor: pointer; font-weight: bold; }
-    .pill.active { background: #184E3B; color: #FFF; }
+    :root {
+      --bg: #FDF6E3;
+      --green: #184E3B;
+      --red: #D93829;
+      --gold: #F4A900;
+      --blue: #1D5B8C;
+      --card: #FFFDF7;
+      --dark: #1E2421;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 12px 60px;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(90deg, rgba(24,78,59,0.05) 1px, transparent 1px),
+        linear-gradient(rgba(24,78,59,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--dark);
+    }
+    .header {
+      max-width: 760px;
+      margin: 14px auto 16px;
+      background: var(--green);
+      color: #FFF8E7;
+      border: 3px solid var(--dark);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 4px 4px 0 var(--gold);
+    }
+    .header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 2.5px solid var(--dark);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0 var(--dark);
+    }
+    .card-hd {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--green);
+      border-bottom: 2px dashed var(--green);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 3px;
+    }
+    input, select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 2px solid var(--dark);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #FFF;
+      color: var(--dark);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .pill {
+      padding: 6px 12px;
+      border: 2px solid var(--dark);
+      border-radius: 99px;
+      background: #FFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--green); color: #FFF; }
+    .pill.warn.active { background: var(--red); color: #FFF; }
+
+    .coach-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.3fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+    @media (max-width: 640px) {
+      .coach-grid { grid-template-columns: 1fr 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      background: #FFF;
+    }
+    th {
+      background: var(--green);
+      color: #FFF;
+      padding: 6px;
+      border: 1.5px solid var(--dark);
+      text-align: left;
+    }
+    td {
+      padding: 6px;
+      border: 1.5px solid var(--dark);
+      font-weight: 700;
+    }
+
+    .body-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F4EFE1;
+      border: 2px solid var(--dark);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+    .side-tag {
+      display: inline-block;
+      background: #FFF;
+      border: 1.5px solid var(--dark);
+      border-radius: 99px;
+      padding: 2px 12px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    svg.cute-body {
+      width: 100%;
+      max-width: 185px;
+      height: auto;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+    }
+    .mz { fill: #E2DDD0; stroke: #4A5550; stroke-width: 1.5; cursor: pointer; }
+    .mz.lv1 { fill: #169C89; stroke: var(--dark); }
+    .mz.lv2 { fill: #E86A17; stroke: var(--dark); }
+    .mz.lv3 { fill: #E62E5C; stroke: var(--dark); }
+    .mz.sel { stroke: var(--gold); stroke-width: 3.5; }
+
+    .ctrl-bar {
+      margin-top: 10px;
+      background: #FFF9EB;
+      border: 2px solid var(--dark);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .slider-line { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    input[type="range"] { flex: 1; accent-color: var(--red); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 99px;
+      color: #FFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid var(--dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .diag-card {
+      background: #FFF8E7;
+      border: 2px solid var(--green);
+      border-left: 6px solid var(--green);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border: 2.5px solid var(--dark);
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 2.5px 2.5px 0 var(--dark);
+    }
+    .btn-red { background: var(--red); color: #FFF; }
+    .btn-gold { background: var(--gold); color: var(--dark); }
+    .btn-green { background: var(--green); color: #FFF; }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border: 1.5px solid var(--dark);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #FFF;
+    }
+    .hist-item {
+      background: #FFF;
+      border: 2px solid var(--dark);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .preview-area { margin-top: 12px; text-align: center; }
+    .preview-area img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--dark);
+    }
   </style>
 </head>
 <body>
-  <h3>測試點擊功能</h3>
-  <button class="pill active" onclick="pick(this)">🍑 臀腿</button>
-  <button class="pill" onclick="pick(this)">🦅 背部</button>
-  <button class="pill" onclick="pick(this)">🛡️ 胸部</button>
 
-  <script>
-    function pick(btn) {
-      var all = document.querySelectorAll('.pill');
-      for (var i = 0; i < all.length; i++) {
-        all[i].classList.remove('active');
-      }
-      btn.classList.add('active');
-      alert('成功點擊：' + btn.innerText);
-    }
-  </script>
-</body>
-</html>
+<div class="header">
+  <h1>🏮 Agnes 港風重訓紀錄與自我診斷室</h1>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="card-hd"><span>1. 基本資訊與課前狀態</span></div>
+    <div class="grid-4">
+      <div><label>學員</label><input type="text" id="trainee" value="Agnes"></div>
+      <div><label>教練</label><input type="text" id="coach" placeholder="輸入教練名稱"></div>
+      <div><label>日期</label><input type="date" id="tDate" onchange="syncDate(this.value)"></div>
+      <div><label>時間</label><input type="time" id="tTime"></div>
+    </div>
+    <label>主攻項目</label>
+    <div class="pill-row" id="focusRow">
+      <button type="button" class="pill active" onclick="pickFocus(this, '臀腿訓練')">🍑 臀腿</button>
+      <button type="button" class="pill" onclick="pickFocus(this, '背部訓練')">🦅 背部</button>
+      <button type="button" class="pill" onclick="pickFocus(this, '胸部訓練')">🛡️ 胸部</button>
+      <button type="button" class="pill" onclick="pickFocus(this, '肩部訓練')">🥥 肩部</button>
+      <button type="button" class="pill" onclick="pickFocus(this, '核心全身')">⚡ 核心全身</button>
+    </div>
+    <label style="margin-top:8px;">課前體力狀態</label>
+    <div class="pill-row" id="energyRow">
+      <button type="button" class="pill active" onclick="pickEnergy(this, '電力滿格')">🔋 電力滿格</button>
+      <button type="button" class="pill" onclick="pickEnergy(this, '普通平穩')">🍵 普通平穩</button>
+      <button type="button" class="pill warn" onclick="pickEnergy(this, '微累緊繃')">🥱 微累緊繃</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>2. 教練手key訓練課表</span><span style="font-size:0.78rem;color:#666;">教練填寫區</span></div>
+    <div class="coach-grid">
+      <div><label>訓練日期</label><input type="date" id="exDate"></div>
+      <div>
+        <label>訓練部位</label>
+        <select id="exPart">
+          <option value="臀部">臀部</option>
+          <option value="大腿前側">大腿前側</option>
+          <option value="大腿後側">大腿後側</option>
+          <option value="背部">背部</option>
+          <option value="胸部">胸部</option>
+          <option value="肩部">肩部</option>
+          <option value="手臂">手臂</option>
+          <option value="核心">核心</option>
+          <option value="全身複合">全身複合</option>
+        </select>
+      </div>
+      <div><label>訓練動作名稱</label><input type="text" id="exName" placeholder="如：槓鈴臀推"></div>
+      <div><label>一組幾下</label><input type="text" id="exReps" placeholder="如：10下x4組"></div>
+      <div><label>公斤範圍</label><input type="text" id="exWeight" placeholder="如：40-50kg"></div>
+      <button type="button" class="btn btn-green" style="min-width:auto;padding:8px 12px;" onclick="addEx()">➕ 新增</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>日期</th>
+          <th>部位</th>
+          <th>動作名稱</th>
+          <th>一組幾下</th>
+          <th>公斤範圍</th>
+          <th>刪</th>
+        </tr>
+      </thead>
+      <tbody id="exBody">
+        <tr><td colspan="6" style="text-align:center;color:#888;">尚未新增動作</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span>3. 點選課後痠痛肌群</span><span id="mCount">已標記 0 處</span></div>
+    <div class="body-box">
+      <div>
+        <span class="side-tag">正面肌群</span>
+        <svg class="cute-body" viewBox="0 0 200 320">
+          <circle cx="100" cy="40" r="24" fill="#FFE0BD" stroke="#1E2421" stroke-width="2.5"/>
+          <rect x="77" y="29" width="46" height="7" fill="#D93829" stroke="#1E2421" stroke-width="1.5"/>
+          <circle cx="91" cy="43" r="2.5" fill="#1E2421"/>
+          <circle cx="109" cy="43" r="2.5" fill="#1E2421"/>
+背面肌群
+
+
+
+
+
+
+👆 點選上方小人肌群設定分數與感受
+
+
+痠痛度：
+
+6/10
+
+
+💦 正常酸爽
+🔥 泵感十足
+⚡ 緊繃卡住
+⚠️ 關節微刺
+
+
+
+
+4. 自我診斷與報告匯出
+💡 點選痠痛部位後，系統會自動產生恢復與代償診斷建議。
+
+📥 下載報告圖 (PNG)
+💾 儲存至本機紀錄
+
+✨ 報告圖預覽（手機也可長按圖片儲存）
+5. 歷史訓練紀錄 (0 筆)
+
+📤 複製同步碼
+📥 貼上同步碼
+
+
+尚無歷史紀錄（自動保存在此裝置）
+
+var curFocus = '臀腿訓練';
+var curEnergy = '電力滿格';
+var exList = new Array();
+var muscleMap = {};
+var activeId = null;
+var histList = new Array();
+var META = {
+front_delt: { name: '前三角肌', side: 'front', lx: 69, ly: 86, right: false, ty: 72 },
+chest:      { name: '胸大肌',   side: 'front', lx: 90, ly: 93, right: false, ty: 112 },
+biceps:     { name: '肱二頭肌', side: 'front', lx: 62, ly: 116, right: false, ty: 152 },
+abs:        { name: '核心腹肌', side: 'front', lx: 100, ly: 140, right: true, ty: 140 },
+quads:      { name: '股四頭肌', side: 'front', lx: 114, ly: 212, right: true, ty: 212 },
+shin:       { name: '小腿前側', side: 'front', lx: 85, ly: 275, right: false, ty: 275 },
+traps:      { name: '上斜方肌', side: 'back',  lx: 110, ly: 82, right: true, ty: 65 },
+lats:       { name: '背闊肌',   side: 'back',  lx: 114, ly: 115, right: true, ty: 115 },
+triceps:    { name: '肱三頭肌', side: 'back',  lx: 62, ly: 116, right: false, ty: 116 },
+lower_back: { name: '下背豎脊肌', side: 'back', lx: 100, ly: 154, right: true, ty: 162 },
+glutes:     { name: '臀大肌',   side: 'back',  lx: 114, ly: 188, right: true, ty: 208 },
+hamstrings: { name: '腿後肌群', side: 'back',  lx: 85, ly: 230, right: false, ty: 230 },
+calves:     { name: '小腿肌群', side: 'back',  lx: 114, ly: 278, right: true, ty: 278 }
+};
+function initPage() {
+var now = new Date();
+var yyyy = now.getFullYear();
+var mm = String(now.getMonth() + 1).padStart(2, '0');
+var dd = String(now.getDate()).padStart(2, '0');
+var d = yyyy + '-' + mm + '-' + dd;
+document.getElementById('tDate').value = d;
+document.getElementById('exDate').value = d;
+document.getElementById('tTime').value = now.toTimeString().slice(0, 5);
+try {
+var saved = localStorage.getItem('agnes_lite_hist');
+histList = saved ? JSON.parse(saved) : new Array();
+} catch (e) {
+histList = new Array();
+}
+renderHist();
+}
+function syncDate(val) {
+document.getElementById('exDate').value = val;
+}
+function pickFocus(btn, val) {
+var all = document.querySelectorAll('#focusRow .pill');
+for (var i = 0; i < all.length; i++) {
+all.item(i).classList.remove('active');
+}
+btn.classList.add('active');
+curFocus = val;
+refreshUI();
+}
+function pickEnergy(btn, val) {
+var all = document.querySelectorAll('#energyRow .pill');
+for (var i = 0; i < all.length; i++) {
+all.item(i).classList.remove('active');
+}
+btn.classList.add('active');
+curEnergy = val;
+refreshUI();
+}
+function addEx() {
+var date = document.getElementById('exDate').value || document.getElementById('tDate').value;
+var part = document.getElementById('exPart').value;
+var name = document.getElementById('exName').value.trim();
+var reps = document.getElementById('exReps').value.trim() || '-';
+var weight = document.getElementById('exWeight').value.trim() || '-';
+if (!name) {
+alert('請輸入動作名稱');
+return;
+}
+exList.push({ date: date, part: part, name: name, reps: reps, weight: weight });
+document.getElementById('exName').value = '';
+document.getElementById('exReps').value = '';
+document.getElementById('exWeight').value = '';
+renderEx();
+buildReport(false);
+}
+function delEx(idx) {
+exList.splice(idx, 1);
+renderEx();
+buildReport(false);
+}
+function renderEx() {
+var tb = document.getElementById('exBody');
+if (exList.length === 0) {
+tb.innerHTML = '尚未新增動作';
+return;
+}
+var html = '';
+for (var i = 0; i < exList.length; i++) {
+var e = exList.at(i);
+html += '' +
+'' + e.date + '' +
+'' + e.part + '' +
+'' + e.name + '' +
+'' + e.reps + '' +
+'' + e.weight + '' +
+'✕' +
+'';
+}
+tb.innerHTML = html;
+}
+function hitMuscle(id, name, side) {
+if (!muscleMap[id]) {
+muscleMap[id] = { id: id, name: name, side: side, score: 6, feel: '正常酸爽' };
+}
+activeId = id;
+refreshUI();
+}
+function setScore(v) {
+if (!activeId || !muscleMap[activeId]) return;
+muscleMap[activeId].score = parseInt(v, 10);
+refreshUI();
+}
+function pickFeel(btn, val) {
+if (!activeId || !muscleMap[activeId]) return;
+var all = document.querySelectorAll('#feelRow .pill');
+for (var i = 0; i < all.length; i++) {
+all.item(i).classList.remove('active');
+}
+btn.classList.add('active');
+muscleMap[activeId].feel = val;
+refreshUI();
+}
+function delMuscle(id) {
+delete muscleMap[id];
+var keys = Object.keys(muscleMap);
+activeId = keys.length > 0 ? keys.at(keys.length - 1) : null;
+refreshUI();
+}
+function lvColor(s) {
+if (s <= 3) return '#169C89';
+if (s <= 7) return '#E86A17';
+return '#E62E5C';
+}
+function refreshUI() {
+var zones = document.querySelectorAll('.mz');
+for (var i = 0; i < zones.length; i++) {
+var el = zones.item(i);
+var id = el.getAttribute('data-id');
+el.classList.remove('lv1', 'lv2', 'lv3', 'sel');
+if (muscleMap[id]) {
+var s = muscleMap[id].score;
+el.classList.add(s <= 3 ? 'lv1' : s <= 7 ? 'lv2' : 'lv3');
+}
+if (id === activeId) el.classList.add('sel');
+}
+var ep = document.getElementById('editPanel');
+var et = document.getElementById('editTitle');
+if (activeId && muscleMap[activeId]) {
+var m = muscleMap[activeId];
+et.textContent = '🎯 正在設定：【' + m.name + '】';
+ep.style.display = 'block';
+document.getElementById('sSlider').value = m.score;
+document.getElementById('sVal').textContent = m.score + '/10';
+var pills = document.querySelectorAll('#feelRow .pill');
+for (var j = 0; j < pills.length; j++) {
+var p = pills.item(j);
+p.classList.toggle('active', p.textContent.indexOf(m.feel) !== -1);
+}
+} else {
+et.textContent = '👆 點選上方小人肌群設定分數與感受';
+ep.style.display = 'none';
+}
+var list = Object.values(muscleMap);
+document.getElementById('mCount').textContent = '已標記 ' + list.length + ' 處';
+var chipHtml = '';
+for (var k = 0; k < list.length; k++) {
+var item = list.at(k);
+chipHtml += '' +
+item.name + ' ' + item.score + '分 (' + item.feel + ') ✕' +
+'';
+}
+document.getElementById('chipList').innerHTML = chipHtml;
+document.getElementById('diagBox').innerHTML = getDiagnosis();
+if (list.length > 0 || exList.length > 0) {
+buildReport(false);
+}
+}
+function getDiagnosis() {
+var list = Object.values(muscleMap);
+if (list.length === 0) {
+return '💡 點選痠痛部位後，系統會自動產生恢復與代償診斷建議。';
+}
+var notes = new Array();
+var jointNames = new Array();
+var highNames = new Array();
+for (var i = 0; i < list.length; i++) {
+var m = list.at(i);
+if (m.feel === '關節微刺') jointNames.push(m.name);
+if (m.score >= 8) highNames.push(m.name);
+}
+if (jointNames.length > 0) {
+notes.push('⚠️ 關節警示：【' + jointNames.join('、') + '】有微刺感，請冰敷觀察並告知教練調整動作。');
+}
+if (curFocus === '背部訓練' && (muscleMap.traps ? muscleMap.traps.score : 0) > (muscleMap.lats ? muscleMap.lats.score : 0)) {
+notes.push('🔍 代償提醒：上斜方肌比背闊肌更有感，下次拉背留意沉肩、避免聳肩代償。');
+}
+if (curFocus === '臀腿訓練' && (muscleMap.lower_back ? muscleMap.lower_back.score : 0) >= 6) {
+notes.push('🔍 核心提醒：下背負擔偏高，深蹲或硬舉時請加強核心繃緊與骨盆中立。');
+}
+if (highNames.length > 0) {
+notes.push('🔥 高度痠痛：【' + highNames.join('、') + '】達 8 分以上，未來 48 小時請加強補水與睡眠修復。');
+}
+if (notes.length === 0) {
+notes.push('✅ 發力狀態良好：目標肌群刺激均勻且無關節異常，課後記得伸展放鬆！');
+}
+return notes.join('
+');
+}
+function buildReport(download) {
+var cvs = document.getElementById('cvs');
+var ctx = cvs.getContext('2d');
+var W = cvs.width, H = cvs.height;
+var trainee = document.getElementById('trainee').value || 'Agnes';
+var coach = document.getElementById('coach').value || '教練';
+var tDate = document.getElementById('tDate').value;
+var tTime = document.getElementById('tTime').value;
+var list = Object.values(muscleMap);
+ctx.fillStyle = '#FDF6E3';
+ctx.fillRect(0, 0, W, H);
+ctx.strokeStyle = '#184E3B';
+ctx.lineWidth = 6;
+ctx.strokeRect(14, 14, W - 28, H - 28);
+ctx.fillStyle = '#184E3B';
+ctx.font = '900 28px sans-serif';
+ctx.fillText('訓練後人體肌肉痠痛與課表報告', 40, 62);
+ctx.fillStyle = '#D93829';
+ctx.font = '700 18px sans-serif';
+ctx.fillText('學員：' + trainee + ' ｜ 教練：' + coach + ' ｜ 主攻：' + curFocus + ' ｜ 狀態：' + curEnergy, 40, 94);
+var infoR = tDate + ' ' + tTime + ' ｜ 標記 ' + list.length + ' 處';
+ctx.fillStyle = '#333';
+ctx.fillText(infoR, W - 40 - ctx.measureText(infoR).width, 62);
+ctx.fillStyle = '#FFFDF7';
+ctx.strokeStyle = '#1D5B8C';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.roundRect(40, 110, W - 80, 112, 12);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#1D5B8C';
+ctx.font = '900 16px sans-serif';
+ctx.fillText('🏋️ 教練課表紀錄（' + exList.length + ' 項）：', 56, 136);
+ctx.fillStyle = '#222';
+ctx.font = '700 15px sans-serif';
+if (exList.length === 0) {
+ctx.fillStyle = '#888';
+ctx.fillText('（未填寫細項動作）', 56, 164);
+} else {
+var maxEx = Math.min(exList.length, 6);
+for (var i = 0; i < maxEx; i++) {
+var ex = exList.at(i);
+var x = (i % 2 === 0) ? 56 : 560;
+var y = 162 + Math.floor(i / 2) * 24;
+ctx.fillText('• [' + ex.date + ' ' + ex.part + '] ' + ex.name + '｜' + ex.reps + '｜' + ex.weight, x, y);
+}
+}
+ctx.fillStyle = '#FFFDF7';
+ctx.strokeStyle = '#1E2421';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.roundRect(40, 234, W - 80, 410, 14);
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(W / 2, 248);
+ctx.lineTo(W / 2, 630);
+ctx.strokeStyle = '#CCC';
+ctx.stroke();
+drawChar(ctx, 295, 285, 'front', '正面肌群');
+drawChar(ctx, 805, 285, 'back', '背面肌群');
+drawLegendItem(ctx, '#169C89', '輕微(1-3)', 660);
+drawLegendItem(ctx, '#E86A17', '中度(4-7)', 780);
+drawLegendItem(ctx, '#E62E5C', '高度(8-10)', 900);
+ctx.fillStyle = '#FFF8E7';
+ctx.strokeStyle = '#184E3B';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.roundRect(40, 656, W - 80, 76, 10);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#184E3B';
+ctx.font = '900 16px sans-serif';
+ctx.fillText('🩺 自我診斷小貼士：', 56, 682);
+ctx.fillStyle = '#222';
+ctx.font = '700 15px sans-serif';
+var plainDiag = getDiagnosis().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+ctx.fillText(plainDiag.slice(0, 68), 56, 710);
+var url = cvs.toDataURL('image/png');
+document.getElementById('prevArea').style.display = 'block';
+document.getElementById('prevImg').src = url;
+if (download) {
+var a = document.createElement('a');
+a.download = trainee + '重訓報告' + tDate + '.png';
+a.href = url;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+}
+}
+function drawLegendItem(ctx, color, label, x) {
+ctx.fillStyle = color;
+ctx.beginPath();
+ctx.arc(x, 624, 6, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#333';
+ctx.font = '700 14px sans-serif';
+ctx.fillText(label, x + 12, 629);
+}
+function drawChar(ctx, cx, ty, side, title) {
+ctx.fillStyle = '#184E3B';
+ctx.beginPath();
+ctx.roundRect(cx - 55, ty - 38, 110, 26, 13);
+ctx.fill();
+ctx.fillStyle = '#FFF';
+ctx.font = '900 15px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText(title, cx, ty - 20);
+ctx.textAlign = 'left';
+ctx.save();
+ctx.translate(cx - 100, ty - 6);
+ctx.beginPath();
+ctx.arc(100, 40, 24, 0, Math.PI * 2);
+ctx.fillStyle = side === 'front' ? '#FFE0BD' : '#4A3525';
+ctx.fill();
+ctx.strokeStyle = '#1E2421';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#D93829';
+ctx.fillRect(77, 29, 46, 7);
+ctx.strokeRect(77, 29, 46, 7);
+if (side === 'front') {
+ctx.fillStyle = '#1E2421';
+ctx.beginPath(); ctx.arc(91, 43, 2.5, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(109, 43, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+ctx.fillStyle = '#EFECE2';
+ctx.beginPath();
+ctx.moveTo(74, 74); ctx.lineTo(126, 74); ctx.lineTo(132, 175); ctx.lineTo(68, 175);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.fillRect(75, 175, 21, 130); ctx.strokeRect(75, 175, 21, 130);
+ctx.fillRect(104, 175, 21, 130); ctx.strokeRect(104, 175, 21, 130);
+var list = Object.values(muscleMap);
+for (var i = 0; i < list.length; i++) {
+var m = list.at(i);
+if (m.side !== side) continue;
+var meta = META[m.id];
+if (!meta) continue;
+var c = lvColor(m.score);
+ctx.fillStyle = c;
+ctx.beginPath();
+ctx.arc(meta.lx, meta.ly, 11, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.strokeStyle = c;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(meta.lx, meta.ly);
+ctx.lineTo(meta.right ? 146 : 54, meta.ty);
+ctx.stroke();
+var txt = m.name + ' ' + m.score + '/10';
+ctx.font = '900 13px sans-serif';
+var tw = ctx.measureText(txt).width + 16;
+var bx = meta.right ? 146 : 54 - tw;
+ctx.fillStyle = '#FFF';
+ctx.beginPath();
+ctx.roundRect(bx, meta.ty - 13, tw, 24, 6);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#1E2421';
+ctx.fillText(txt, bx + 8, meta.ty + 4);
+}
+ctx.restore();
+}
+function saveHistory() {
+histList.unshift({
+trainee: document.getElementById('trainee').value || 'Agnes',
+coach: document.getElementById('coach').value || '教練',
+tDate: document.getElementById('tDate').value,
+tTime: document.getElementById('tTime').value,
+focus: curFocus,
+energy: curEnergy,
+exercises: JSON.parse(JSON.stringify(exList)),
+muscles: JSON.parse(JSON.stringify(muscleMap))
+});
+localStorage.setItem('agnes_lite_hist', JSON.stringify(histList));
+renderHist();
+alert('✅ 已儲存至此裝置的歷史紀錄！');
+}
+function renderHist() {
+var el = document.getElementById('histList');
+document.getElementById('hCount').textContent = histList.length + ' 筆';
+if (histList.length === 0) {
+el.innerHTML = '尚無歷史紀錄（自動保存在此裝置）';
+return;
+}
+var html = '';
+for (var i = 0; i < histList.length; i++) {
+var h = histList.at(i);
+var exArr = h.exercises || new Array();
+var exParts = new Array();
+for (var j = 0; j < exArr.length; j++) {
+var e = exArr.at(j);
+exParts.push(e.name + '(' + e.reps + '/' + e.weight + ')');
+}
+var mArr = Object.values(h.muscles || {});
+var mParts = new Array();
+for (var k = 0; k < mArr.length; k++) {
+var m = mArr.at(k);
+mParts.push(m.name + m.score + '分');
+}
+html += '' +
+'' +
+'📅 ' + h.tDate + ' ' + h.tTime + '｜' + h.focus + '' +
+'教練：' + h.coach + '' +
+'' +
+'課表：' + (exParts.join('、') || '無') + '' +
+'痠痛：' + (mParts.join('、') || '無') + '' +
+'' +
+'🔄 載入重匯 ' +
+'🗑️ 刪除' +
+'' +
+'';
+}
+el.innerHTML = html;
+}
+function loadHist(i) {
+var h = histList.at(i);
+if (!h) return;
+document.getElementById('trainee').value = h.trainee;
+document.getElementById('coach').value = h.coach;
+document.getElementById('tDate').value = h.tDate;
+document.getElementById('exDate').value = h.tDate;
+document.getElementById('tTime').value = h.tTime;
+curFocus = h.focus;
+curEnergy = h.energy;
+exList = JSON.parse(JSON.stringify(h.exercises || new Array()));
+muscleMap = JSON.parse(JSON.stringify(h.muscles || {}));
+var keys = Object.keys(muscleMap);
+activeId = keys.length > 0 ? keys.at(0) : null;
+var fPills = document.querySelectorAll('#focusRow .pill');
+for (var a = 0; a < fPills.length; a++) {
+fPills.item(a).classList.toggle('active', fPills.item(a).textContent.indexOf(curFocus.slice(0, 2)) !== -1);
+}
+var ePills = document.querySelectorAll('#energyRow .pill');
+for (var b = 0; b < ePills.length; b++) {
+ePills.item(b).classList.toggle('active', ePills.item(b).textContent.indexOf(curEnergy.slice(0, 2)) !== -1);
+}
+renderEx();
+refreshUI();
+buildReport(false);
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function delHist(i) {
+if (!confirm('確定刪除此筆紀錄？')) return;
+histList.splice(i, 1);
+localStorage.setItem('agnes_lite_hist', JSON.stringify(histList));
+renderHist();
+}
+function copySyncCode() {
+if (histList.length === 0) return alert('目前沒有紀錄可以複製喔！');
+var code = JSON.stringify(histList);
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(code).then(function() {
+alert('📤 已複製所有紀錄同步碼！你可以貼到 LINE 保存，或傳到另一台裝置貼上還原。');
+}).catch(function() {
+prompt('請全選複製以下同步碼：', code);
+});
+} else {
+prompt('請全選複製以下同步碼：', code);
+}
+}
+function pasteSyncCode() {
+var code = prompt('請貼上從另一台裝置複製的同步碼：');
+if (!code) return;
+try {
+var data = JSON.parse(code);
+if (Array.isArray(data)) {
+histList = data;
+localStorage.setItem('agnes_lite_hist', JSON.stringify(histList));
+renderHist();
+alert('✅ 成功同步還原 ' + data.length + ' 筆訓練紀錄！');
+} else {
+alert('❌ 同步碼格式不正確');
+}
+} catch (e) {
+alert('❌ 無法讀取同步碼，請確認有完整複製。');
+}
+}
+initPage();
