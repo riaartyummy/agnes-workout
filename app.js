@@ -213,5 +213,5 @@ function delHist(i) {
   if (!confirm('確定要刪除這筆紀錄嗎？')) return;
   histData.splice(i, 1); localStorage.setItem('agnes_hist_clean', JSON.stringify(histData)); renderHist();
 }
-
+javascript function initMarquee() { var saved = localStorage.getItem('agnes_marquee_v1'); if (saved && document.getElementById('marqueeContent')) { document.getElementById('marqueeContent').innerText = saved; } } function editMarquee() { var cur = document.getElementById('marqueeContent').innerText.trim(); var next = prompt('請編輯或新增教練協助改善事蹟（例如：幾月幾號在什麼動作發現問題，用什麼方式已改善）：', cur); if (next !== null && next.trim() !== '') { document.getElementById('marqueeContent').innerText = next.trim(); localStorage.setItem('agnes_marquee_v1', next.trim()); } } initMarquee();
 loadAll();
