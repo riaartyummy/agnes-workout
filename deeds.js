@@ -1,52 +1,98 @@
-// ★ 1. 跑馬燈輪播文字（放大字體從右至左滑出，所有教練打開都看得到）
-var MARQUEE_NEWS = '✨ 12/24 高位下拉：發現上斜方肌容易聳肩緊繃，經教練引導肩胛下壓與啟動節奏，已大幅改善背部發力感！';
+// ★ 在這裡設定你可以上課的日期與時段（所有教練打開都會同步看到）
+var AVAILABLE_SLOTS = {
+  '2026-12-28': '19:00-21:00',
+  '2026-12-30': '10:00-12:00 / 19:30-21:00',
+  '2027-01-02': '14:00-17:00',
+  '2027-01-05': '19:00-21:00'
+};
 
-// ★ 2. 教練表現事蹟條文清單（未來只要照格式往下新增一行即可）
-var COACH_DEEDS = new Array(
-  '1. 12/20 槓鈴臀推：發現下背容易代償，調整骨盆後傾與視線角度後，已成功改善並精準啟動臀部。',
-  '2. 12/24 高位下拉：發現上斜方肌容易聳肩緊繃，經教練引導肩胛下壓與啟動節奏，已大幅改善背部發力感。'
-);
-
-(function renderCoachDeeds() {
+(function initScheduleCalendar() {
   var cover = document.getElementById('coverScreen');
   if (!cover) return;
 
   var style = document.createElement('style');
   style.textContent =
-    '@keyframes scrollDeeds { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }' +
-    '.deed-mq-box { background:#1E2421; border:2.5px solid #D93829; border-radius:10px; padding:10px 0; margin-bottom:12px; overflow:hidden; box-shadow:3px 3px 0 #184E3B; }' +
-    '.deed-mq-hd { padding:0 12px 6px; font-size:0.82rem; font-weight:bold; color:#F4A900; border-bottom:1px dashed rgba(244,169,0,0.4); margin-bottom:8px; }' +
-    '.deed-mq-view { overflow:hidden; white-space:nowrap; }' +
-    '.deed-mq-track { display:inline-block; padding-left:100%; animation:scrollDeeds 20s linear infinite; }' +
-    '.deed-mq-track:hover, .deed-mq-track:active { animation-play-state:paused; }' +
-    '.deed-mq-txt { font-size:1.15rem; font-weight:900; color:#FFF8E7; }' +
-    '.deed-list-sec { background:#FFF8E7; border:2px solid #D93829; border-radius:10px; padding:11px 12px; margin-bottom:11px; }' +
-    '.deed-list-hd { font-weight:bold; font-size:0.94rem; color:#D93829; margin-bottom:7px; }' +
-    '.deed-item { background:#FFF; border-left:4px solid #D93829; padding:6px 8px; margin-bottom:6px; border-radius:4px; font-size:0.84rem; font-weight:bold; line-height:1.55; color:#1E2421; }';
+    '.cal-sec { background:#FFF8E7; border:2px solid #184E3B; border-radius:10px; padding:11px 10px; margin-bottom:11px; }' +
+    '.cal-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }' +
+    '.cal-title { font-weight:bold; font-size:0.95rem; color:#184E3B; }' +
+    '.cal-nav { display:flex; align-items:center; gap:6px; }' +
+    '.cal-btn { background:#184E3B; color:#FFF; border:1.5px solid #1E2421; border-radius:6px; padding:3px 8px; font-weight:bold; cursor:pointer; font-size:0.8rem; }' +
+    '.cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; }' +
+    '.cal-wk { font-size:0.75rem; font-weight:bold; color:#FFF; background:#184E3B; padding:4px 0; border-radius:4px; }' +
+    '.cal-day { background:#FFF; border:1.5px solid #CCC; border-radius:6px; min-height:52px; padding:3px 2px; font-size:0.78rem; font-weight:bold; color:#888; display:flex; flex-direction:column; justify-content:flex-start; }' +
+    '.cal-day.empty { background:transparent; border:none; }' +
+    '.cal-day.ok { background:#FFFDF0; border:2px solid #D93829; color:#1E2421; cursor:pointer; box-shadow:1px 1px 0 #1E2421; }' +
+    '.cal-num { font-size:0.82rem; margin-bottom:2px; }' +
+    '.cal-day.ok .cal-num { color:#D93829; font-weight:900; }' +
+    '.cal-tag { background:#F4A900; color:#1E2421; font-size:0.65rem; line-height:1.2; padding:2px 2px; border-radius:4px; word-break:break-all; }' +
+    '.cal-detail { margin-top:8px; background:#1E2421; color:#F4A900; padding:7px 10px; border-radius:6px; font-size:0.82rem; font-weight:bold; text-align:center; }';
   document.head.appendChild(style);
 
-  // 建立跑馬燈區塊並插入封面最上方
-  var mqBox = document.createElement('div');
-  mqBox.className = 'deed-mq-box';
-  mqBox.innerHTML =
-    '<div class="deed-mq-hd">📢 最新教練協助改善跑馬燈（按住可暫停）</div>' +
-    '<div class="deed-mq-view"><div class="deed-mq-track"><span class="deed-mq-txt">' + MARQUEE_NEWS + '</span></div></div>';
-  cover.insertBefore(mqBox, cover.firstChild);
-
-  // 建立條文式事蹟區塊並插入進入按鈕上方
   var sec = document.createElement('div');
-  sec.className = 'deed-list-sec s3';
-  var html = '<div class="deed-list-hd">🏆 四、教練協助改善事蹟紀錄</div>';
-  for (var i = 0; i < COACH_DEEDS.length; i++) {
-    html += '<div class="deed-item">' + COACH_DEEDS.at(i) + '</div>';
-  }
-  sec.innerHTML = html;
-
+  sec.className = 'cal-sec s3';
   var enterBtn = cover.querySelector('.enter-btn');
-  if (enterBtn) {
-    cover.insertBefore(sec, enterBtn);
-  } else {
-    cover.appendChild(sec);
-  }
-})();
+  if (enterBtn) { cover.insertBefore(sec, enterBtn); } else { cover.appendChild(sec); }
 
+  var now = new Date();
+  var curY = now.getFullYear();
+  var curM = now.getMonth();
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function renderCal() {
+    var firstDay = new Date(curY, curM, 1).getDay();
+    var daysInMonth = new Date(curY, curM + 1, 0).getDate();
+    var ymLabel = curY + ' 年 ' + (curM + 1) + ' 月';
+
+    var html =
+      '<div class="cal-top">' +
+        '<div class="cal-title">📅 四、Agnes 可上課日期與時段</div>' +
+        '<div class="cal-nav">' +
+          '<button type="button" class="cal-btn" id="calPrev">◀</button>' +
+          '<span style="font-weight:bold;font-size:0.85rem;">' + ymLabel + '</span>' +
+          '<button type="button" class="cal-btn" id="calNext">▶</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cal-grid">' +
+        '<div class="cal-wk">日</div><div class="cal-wk">一</div><div class="cal-wk">二</div>' +
+        '<div class="cal-wk">三</div><div class="cal-wk">四</div><div class="cal-wk">五</div><div class="cal-wk">六</div>';
+
+    for (var e = 0; e < firstDay; e++) {
+      html += '<div class="cal-day empty"></div>';
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = curY + '-' + pad(curM + 1) + '-' + pad(d);
+      var slot = AVAILABLE_SLOTS[dateStr];
+      if (slot) {
+        html += '<div class="cal-day ok" data-date="' + dateStr + '" data-slot="' + slot + '">' +
+                  '<div class="cal-num">' + d + '</div>' +
+                  '<div class="cal-tag">' + slot + '</div>' +
+                '</div>';
+      } else {
+        html += '<div class="cal-day"><div class="cal-num">' + d + '</div></div>';
+      }
+    }
+
+    html += '</div><div class="cal-detail" id="calDetail">💡 紅框黃底為可約課日期（點擊日期可放大查看時段）</div>';
+    sec.innerHTML = html;
+
+    document.getElementById('calPrev').onclick = function() {
+      curM--; if (curM < 0) { curM = 11; curY--; } renderCal();
+    };
+    document.getElementById('calNext').onclick = function() {
+      curM++; if (curM > 11) { curM = 0; curY++; } renderCal();
+    };
+
+    var okCells = sec.querySelectorAll('.cal-day.ok');
+    for (var i = 0; i < okCells.length; i++) {
+      okCells.item(i).onclick = function() {
+        var dt = this.getAttribute('data-date');
+        var sl = this.getAttribute('data-slot');
+        document.getElementById('calDetail').innerText = '✅ ' + dt + ' 可上課時段：' + sl;
+      };
+    }
+  }
+
+  renderCal();
+})();
