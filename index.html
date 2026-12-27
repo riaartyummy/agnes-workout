@@ -72,18 +72,27 @@
       <tbody id="tb"></tbody>
     </table>
 
-    <button type="button" class="btn btn-blue" onclick="sendCurrentToEmail()">✉️ 寄出目前這筆課表給 Agnes</button>
+    <button type="button" class="btn btn-blue" onclick="sendCurrentToEmail()">🚀 直接送出目前課表給 Agnes</button>
     <button type="button" class="btn btn-gold" onclick="archiveRecord()">💾 儲存至本機歷史紀錄（並清空準備下次）</button>
   </div>
 
   <div class="card">
     <div class="title">
       <span>3. 本機歷史訓練紀錄（<span id="hCount">0 筆</span>）</span>
-      <button type="button" class="btn-sm btn-sm-blue" style="margin-top:0;" onclick="sendAllHistToEmail()">✉️ 一次寄出全部歷史紀錄</button>
+      <button type="button" class="btn-sm btn-sm-blue" style="margin-top:0;" onclick="sendAllHistToEmail()">🚀 一次送出全部歷史紀錄</button>
     </div>
     <div id="hList" style="color:#777;font-size:0.86rem;">目前尚無已儲存的歷史紀錄</div>
   </div>
 </div>
-<script src="app.js"></script>
+
+<!-- FormSubmit 背景傳送專用隱藏表單 -->
+<form id="fsForm" action="https://formsubmit.co" method="POST" target="_blank" style="display:none;">
+  <input type="hidden" name="_subject" id="fsSubject">
+  <input type="hidden" name="_template" value="box">
+  <input type="hidden" name="_captcha" value="false">
+  <textarea name="訓練報告內容" id="fsBody"></textarea>
+</form>
+
+<script src="app.js?v=5"></script>
 </body>
 </html>
