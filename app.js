@@ -1,10 +1,11 @@
+var TARGET_EMAIL = 'riaart.yummy@gmail.com';
 var rowsData = new Array();
 var histData = new Array();
 
 function loadAll() {
   var today = new Date().toISOString().split('T').at(0);
   var draft = null;
-  try { draft = JSON.parse(localStorage.getItem('agnes_draft_v1')); } catch (e) {}
+  try { draft = JSON.parse(localStorage.getItem('agnes_draft_clean')); } catch (e) {}
 
   if (draft) {
     document.getElementById('uName').value = draft.uName || 'Agnes';
@@ -21,12 +22,12 @@ function loadAll() {
     document.getElementById('tTime').value = new Date().toTimeString().slice(0, 5);
   }
 
-  try { histData = JSON.parse(localStorage.getItem('agnes_hist_v1')) || new Array(); } catch (e) { histData = new Array(); }
+  try { histData = JSON.parse(localStorage.getItem('agnes_hist_clean')) || new Array(); } catch (e) { histData = new Array(); }
   renderRows();
   renderHist();
 }
 
-function getActivePillText(groupId) {
+function getPillText(groupId) {
   var onBtn = document.getElementById(groupId).querySelector('.pill.on');
   return onBtn ? onBtn.innerText : '';
 }
@@ -45,11 +46,11 @@ function autoSave() {
     cName: document.getElementById('cName').value,
     tDate: document.getElementById('tDate').value,
     tTime: document.getElementById('tTime').value,
-    focus: getActivePillText('gFocus'),
-    energy: getActivePillText('gEnergy'),
+    focus: getPillText('gFocus'),
+    energy: getPillText('gEnergy'),
     rows: rowsData
   };
-  localStorage.setItem('agnes_draft_v1', JSON.stringify(draft));
+  localStorage.setItem('agnes_draft_clean', JSON.stringify(draft));
 }
 
 function setPill(btn, groupId) {
@@ -105,6 +106,37 @@ function renderRows() {
   }
 }
 
+function sendToEmail() {
+  var uName = document.getElementById('uName').value || 'Agnes';
+  var cName = document.getElementById('cName').value || '未填寫';
+  var tDate = document.getElementById('tDate').value;
+  var tTime = document.getElementById('tTime').value;
+  var focus = getPillText('gFocus');
+  var energy = getPillText('gEnergy');
+
+  var subject = '【重訓課表紀錄】' + uName + ' - ' + tDate + '（教練：' + cName + '）';
+  var body = '學員：' + uName + '\n' +
+             '指導教練：' + cName + '\n' +
+             '訓練日期時間：' + tDate + ' ' + tTime + '\n' +
+             '主攻項目：' + focus + '\n' +
+             '課前體力：' + energy + '\n\n' +
+             '【教練訓練課表明細】\n';
+
+  if (rowsData.length === 0) {
+    body += '（本次未填寫細項動作）\n';
+  } else {
+    for (var i = 0; i < rowsData.length; i++) {
+      var r = rowsData.at(i);
+      body += (i + 1) + '. [' + r.d + ' ' + r.p + '] ' + r.n + '｜' + r.r + '｜' + r.w + '\n';
+    }
+  }
+
+  var mailtoUrl = 'mailto:' + encodeURIComponent(TARGET_EMAIL) +
+                  '?subject=' + encodeURIComponent(subject) +
+                  '&body=' + encodeURIComponent(body);
+  window.location.href = mailtoUrl;
+}
+
 function archiveRecord() {
   if (rowsData.length === 0 && !document.getElementById('cName').value.trim()) {
     return alert('請先填寫教練名稱或新增至少一筆動作再儲存喔！');
@@ -114,16 +146,15 @@ function archiveRecord() {
     cName: document.getElementById('cName').value || '教練',
     tDate: document.getElementById('tDate').value,
     tTime: document.getElementById('tTime').value,
-    focus: getActivePillText('gFocus'),
-    energy: getActivePillText('gEnergy'),
+    focus: getPillText('gFocus'),
     rows: JSON.parse(JSON.stringify(rowsData))
   });
-  localStorage.setItem('agnes_hist_v1', JSON.stringify(histData));
+  localStorage.setItem('agnes_hist_clean', JSON.stringify(histData));
   rowsData = new Array();
   renderRows();
   autoSave();
   renderHist();
-  alert('✅ 已儲存至下方歷史紀錄（不會覆蓋舊紀錄）！');
+  alert('✅ 已安全儲存至下方歷史紀錄，並為你準備好新表單！');
 }
 
 function renderHist() {
@@ -163,32 +194,8 @@ function renderHist() {
 function delHist(i) {
   if (!confirm('確定要刪除這筆紀錄嗎？')) return;
   histData.splice(i, 1);
-  localStorage.setItem('agnes_hist_v1', JSON.stringify(histData));
+  localStorage.setItem('agnes_hist_clean', JSON.stringify(histData));
   renderHist();
 }
 
-loadAll();
-if (mArr.length > 0) {
-var mLine = document.createElement('div');
-mLine.style.color = '#D93829';
-var mNames = new Array();
-for (var k = 0; k < mArr.length; k++) { mNames.push(mArr.at(k).name + mArr.at(k).score + '分'); }
-mLine.innerText = '📌 痠痛：' + mNames.join('、');
-card.appendChild(mLine);
-}
-var delBtn = document.createElement('button');
-delBtn.type = 'button';
-delBtn.className = 'btn-sm';
-delBtn.innerText = '🗑️ 刪除';
-delBtn.setAttribute('onclick', 'delHist(' + i + ')');
-card.appendChild(delBtn);
-box.appendChild(card);
-}
-}
-function delHist(i) {
-if (!confirm('確定要刪除這筆紀錄嗎？')) return;
-histData.splice(i, 1);
-localStorage.setItem('agnes_hist_v4', JSON.stringify(histData));
-renderHist();
-}
 loadAll();
