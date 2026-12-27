@@ -1,4 +1,4 @@
-// ★ 1. 在這裡設定你可以上課的日期與時段（所有教練打開都會同步看到）
+// ★ 1. 開放約課的日期與時段（顯示紅框黃底）
 var AVAILABLE_SLOTS = {
   '2026-12-28': '19:00-21:00',
   '2026-12-30': '10:00-12:00 / 19:30-21:00',
@@ -6,9 +6,9 @@ var AVAILABLE_SLOTS = {
   '2027-01-05': '19:00-21:00'
 };
 
-// ★ 2. 已約課成功的日期（會顯示灰底「已約滿」，無法再點選預約）
+// ★ 2. 已預約或休假紀錄（填入教練名字會顯示「綠底綠框」；若寫「休假」則顯示灰底）
 var BOOKED_SLOTS = {
-  // 範例：'2026-12-28': '已約滿'
+  // 範例：'2026-12-28': '已約(Alex教練)' 或 '休假'
 };
 
 (function initScheduleCalendar() {
@@ -17,30 +17,31 @@ var BOOKED_SLOTS = {
 
   var style = document.createElement('style');
   style.textContent =
-    '.cal-sec { background:#FFF8E7; border:2px solid #184E3B; border-radius:10px; padding:11px 10px; margin-bottom:11px; }' +
-    '.cal-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px; }' +
-    '.cal-title { font-weight:bold; font-size:0.95rem; color:#184E3B; }' +
-    '.cal-nav { display:flex; align-items:center; gap:5px; }' +
-    '.cal-btn { background:#184E3B; color:#FFF; border:1.5px solid #1E2421; border-radius:6px; padding:3px 8px; font-weight:bold; cursor:pointer; font-size:0.8rem; }' +
-    '.cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; }' +
-    '.cal-wk { font-size:0.75rem; font-weight:bold; color:#FFF; background:#184E3B; padding:4px 0; border-radius:4px; }' +
-    '.cal-day { background:#FFF; border:1.5px solid #CCC; border-radius:6px; min-height:54px; padding:3px 2px; font-size:0.78rem; font-weight:bold; color:#888; display:flex; flex-direction:column; justify-content:flex-start; }' +
-    '.cal-day.empty { background:transparent; border:none; }' +
-    '.cal-day.ok { background:#FFFDF0; border:2px solid #D93829; color:#1E2421; cursor:pointer; box-shadow:1px 1px 0 #1E2421; }' +
-    '.cal-day.ok.picked { background:#F4A900; border-color:#1E2421; }' +
-    '.cal-day.booked { background:#E5E5E5; border:1.5px solid #999; color:#777; cursor:not-allowed; }' +
-    '.cal-num { font-size:0.82rem; margin-bottom:2px; }' +
-    '.cal-day.ok .cal-num { color:#D93829; font-weight:900; }' +
-    '.cal-day.ok.picked .cal-num { color:#1E2421; }' +
-    '.cal-tag { background:#F4A900; color:#1E2421; font-size:0.65rem; line-height:1.2; padding:2px; border-radius:4px; word-break:break-all; }' +
-    '.cal-day.ok.picked .cal-tag { background:#FFF; }' +
-    '.cal-tag.bk { background:#999; color:#FFF; text-decoration:line-through; }' +
-    '.cal-detail { margin-top:8px; background:#1E2421; color:#F4A900; padding:7px 10px; border-radius:6px; font-size:0.82rem; font-weight:bold; text-align:center; }' +
-    '.book-box { display:none; margin-top:10px; background:#FFF; border:2px solid #D93829; border-radius:10px; padding:10px; }' +
-    '.book-hd { font-weight:bold; font-size:0.88rem; color:#D93829; margin-bottom:8px; }' +
-    '.book-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }' +
-    '.book-btn { width:100%; padding:10px; background:#1D5B8C; color:#FFF; border:2px solid #1E2421; border-radius:8px; font-weight:bold; font-size:0.9rem; cursor:pointer; }' +
-    '.mgr-box { display:none; margin-top:10px; background:#FFF; border:2px dashed #184E3B; border-radius:10px; padding:10px; font-size:0.82rem; }';
+    '.cal-sec{background:#FFF8E7;border:2px solid #184E3B;border-radius:10px;padding:11px 10px;margin-bottom:11px}' +
+    '.cal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px}' +
+    '.cal-title{font-weight:bold;font-size:0.95rem;color:#184E3B}' +
+    '.cal-nav{display:flex;align-items:center;gap:5px}' +
+    '.cal-btn{background:#184E3B;color:#FFF;border:1.5px solid #1E2421;border-radius:6px;padding:3px 8px;font-weight:bold;cursor:pointer;font-size:0.8rem}' +
+    '.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}' +
+    '.cal-wk{font-size:0.75rem;font-weight:bold;color:#FFF;background:#184E3B;padding:4px 0;border-radius:4px}' +
+    '.cal-day{background:#FFF;border:1.5px solid #CCC;border-radius:6px;min-height:54px;padding:3px 2px;font-size:0.78rem;font-weight:bold;color:#888;display:flex;flex-direction:column;justify-content:flex-start}' +
+    '.cal-day.empty{background:transparent;border:none}' +
+    '.cal-day.ok{background:#FFFDF0;border:2px solid #D93829;color:#1E2421;cursor:pointer;box-shadow:1px 1px 0 #1E2421}' +
+    '.cal-day.ok.picked{background:#F4A900;border-color:#1E2421}' +
+    '.cal-day.booked{background:#E5E5E5;border:1.5px solid #999;color:#777;cursor:not-allowed}' +
+    '.cal-day.coach-ok{background:#E6F5EC;border:2px solid #184E3B;color:#184E3B;cursor:default;box-shadow:1px 1px 0 #184E3B}' +
+    '.cal-num{font-size:0.82rem;margin-bottom:2px}' +
+    '.cal-day.ok .cal-num{color:#D93829;font-weight:900}' +
+    '.cal-day.coach-ok .cal-num{color:#184E3B;font-weight:900}' +
+    '.cal-tag{background:#F4A900;color:#1E2421;font-size:0.65rem;line-height:1.2;padding:2px;border-radius:4px;word-break:break-all}' +
+    '.cal-tag.bk{background:#999;color:#FFF;text-decoration:line-through}' +
+    '.cal-tag.ck{background:#184E3B;color:#FFF}' +
+    '.cal-detail{margin-top:8px;background:#1E2421;color:#F4A900;padding:7px 10px;border-radius:6px;font-size:0.82rem;font-weight:bold;text-align:center}' +
+    '.book-box{display:none;margin-top:10px;background:#FFF;border:2px solid #D93829;border-radius:10px;padding:10px}' +
+    '.book-hd{font-weight:bold;font-size:0.88rem;color:#D93829;margin-bottom:8px}' +
+    '.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}' +
+    '.book-btn{width:100%;padding:10px;background:#1D5B8C;color:#FFF;border:2px solid #1E2421;border-radius:8px;font-weight:bold;font-size:0.9rem;cursor:pointer}' +
+    '.mgr-box{display:none;margin-top:10px;background:#FFF;border:2px dashed #184E3B;border-radius:10px;padding:10px;font-size:0.82rem}';
   document.head.appendChild(style);
 
   var sec = document.createElement('div');
@@ -48,7 +49,6 @@ var BOOKED_SLOTS = {
   var enterBtn = cover.querySelector('.enter-btn');
   if (enterBtn) { cover.insertBefore(sec, enterBtn); } else { cover.appendChild(sec); }
 
-  // 合併本機剛送出的約課狀態
   var localBooked = {};
   try { localBooked = JSON.parse(localStorage.getItem('agnes_local_booked')) || {}; } catch (e) {}
 
@@ -87,22 +87,19 @@ var BOOKED_SLOTS = {
       var slot = AVAILABLE_SLOTS[dateStr];
 
       if (bookedInfo) {
-        html += '<div class="cal-day booked">' +
-                  '<div class="cal-num">' + d + '</div>' +
-                  '<div class="cal-tag bk">' + bookedInfo + '</div>' +
-                '</div>';
+        var isRestOnly = (bookedInfo === '休假');
+        var boxCls = isRestOnly ? 'cal-day booked' : 'cal-day coach-ok';
+        var tagCls = isRestOnly ? 'cal-tag bk' : 'cal-tag ck';
+        html += '<div class="' + boxCls + '"><div class="cal-num">' + d + '</div><div class="' + tagCls + '">' + bookedInfo + '</div></div>';
       } else if (slot) {
-        html += '<div class="cal-day ok" data-date="' + dateStr + '" data-slot="' + slot + '">' +
-                  '<div class="cal-num">' + d + '</div>' +
-                  '<div class="cal-tag">' + slot + '</div>' +
-                '</div>';
+        html += '<div class="cal-day ok" data-date="' + dateStr + '" data-slot="' + slot + '"><div class="cal-num">' + d + '</div><div class="cal-tag">' + slot + '</div></div>';
       } else {
         html += '<div class="cal-day"><div class="cal-num">' + d + '</div></div>';
       }
     }
 
     html += '</div>' +
-      '<div class="cal-detail" id="calDetail">👆 點選紅框日期，可直接填寫教練名字與約課時間</div>' +
+      '<div class="cal-detail" id="calDetail">👆 點選紅框日期約課（綠框代表已排定教練，灰底代表休假）</div>' +
       '<div class="book-box" id="bookBox">' +
         '<div class="book-hd" id="bookTitle">📌 預約日期</div>' +
         '<div class="book-grid">' +
@@ -112,10 +109,10 @@ var BOOKED_SLOTS = {
         '<button type="button" class="book-btn" id="bkSendBtn">✉️ 確認約課並直接通知 Agnes</button>' +
       '</div>' +
       '<div class="mgr-box" id="mgrBox">' +
-        '<div style="font-weight:bold;color:#184E3B;margin-bottom:6px;">⚙️ Agnes 日曆快速更新產生器（複製後貼至 GitHub deeds.js 最上方）</div>' +
+        '<div style="font-weight:bold;color:#184E3B;margin-bottom:6px;">⚙️ Agnes後台使用</div>' +
         '<div class="book-grid">' +
           '<div><label>選擇日期</label><input type="date" id="mgDate"></div>' +
-          '<div><label>狀態 / 時段</label><input id="mgVal" placeholder="輸入時段，或填「已約滿」"></div>' +
+          '<div><label>時段 / 教練 / 休假</label><input id="mgVal" placeholder="如：已約(Alex教練) 或 休假"></div>' +
         '</div>' +
         '<button type="button" class="btn-sm" style="background:#184E3B;color:#FFF;" id="mgAddBtn">➕ 加入清單並產生設定碼</button>' +
         '<textarea id="mgOut" style="width:100%;height:95px;margin-top:6px;font-size:0.75rem;border-radius:6px;padding:6px;" readonly></textarea>' +
@@ -131,27 +128,26 @@ var BOOKED_SLOTS = {
     };
 
     function genCode() {
-      var out = 'var AVAILABLE_SLOTS = ' + JSON.stringify(AVAILABLE_SLOTS, null, 2) + ';\n\n' +
-                'var BOOKED_SLOTS = ' + JSON.stringify(BOOKED_SLOTS, null, 2) + ';';
-      document.getElementById('mgOut').value = out;
+      document.getElementById('mgOut').value =
+        'var AVAILABLE_SLOTS = ' + JSON.stringify(AVAILABLE_SLOTS, null, 2) + ';\n\n' +
+        'var BOOKED_SLOTS = ' + JSON.stringify(BOOKED_SLOTS, null, 2) + ';';
     }
 
     document.getElementById('mgAddBtn').onclick = function() {
       var dt = document.getElementById('mgDate').value;
       var val = document.getElementById('mgVal').value.trim();
-      if (!dt || !val) return alert('請選擇日期並輸入時段或「已約滿」');
-      if (val.indexOf('約滿') !== -1 || val.indexOf('已約') !== -1) {
-        delete AVAILABLE_SLOTS[dt];
-        BOOKED_SLOTS[dt] = val;
-      } else {
+      if (!dt || !val) return alert('請選擇日期並輸入時段、教練名字或「休假」');
+      if (val.indexOf(':') !== -1 && val.indexOf('已約') === -1 && val !== '休假') {
         delete BOOKED_SLOTS[dt];
         AVAILABLE_SLOTS[dt] = val;
+      } else {
+        delete AVAILABLE_SLOTS[dt];
+        BOOKED_SLOTS[dt] = val;
       }
-      genCode();
       renderCal();
       document.getElementById('mgrBox').style.display = 'block';
       genCode();
-      alert('✅ 已產生最新設定碼！請複製下方框內文字覆蓋 GitHub 的 deeds.js 最上方即可同步給所有教練。');
+      alert('✅ Agnes後台使用');
     };
 
     var okCells = sec.querySelectorAll('.cal-day.ok');
@@ -182,13 +178,12 @@ var BOOKED_SLOTS = {
         sendViaWeb3(subject, msgBody, this);
         localBooked[selectedDate] = '已約(' + coach + ')';
         localStorage.setItem('agnes_local_booked', JSON.stringify(localBooked));
-        setTimeout(function() { renderCal(); }, 800);
+        setTimeout(function() { renderCal(); }, 600);
       } else {
         alert('⚠️ 系統尚未載入完成，請重新整理網頁後再試！');
       }
-};
-}
+    };
+  }
 
-renderCal();
+  renderCal();
 })();
-
