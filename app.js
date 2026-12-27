@@ -106,35 +106,62 @@ function renderRows() {
   }
 }
 
-function sendToEmail() {
-  var uName = document.getElementById('uName').value || 'Agnes';
-  var cName = document.getElementById('cName').value || '未填寫';
-  var tDate = document.getElementById('tDate').value;
-  var tTime = document.getElementById('tTime').value;
-  var focus = getPillText('gFocus');
-  var energy = getPillText('gEnergy');
-
-  var subject = '【重訓課表紀錄】' + uName + ' - ' + tDate + '（教練：' + cName + '）';
-  var body = '學員：' + uName + '\n' +
-             '指導教練：' + cName + '\n' +
-             '訓練日期時間：' + tDate + ' ' + tTime + '\n' +
-             '主攻項目：' + focus + '\n' +
-             '課前體力：' + energy + '\n\n' +
-             '【教練訓練課表明細】\n';
-
-  if (rowsData.length === 0) {
-    body += '（本次未填寫細項動作）\n';
+function formatRecordText(rec) {
+  var txt = '學員：' + (rec.uName || 'Agnes') + '\n' +
+            '指導教練：' + (rec.cName || '未填寫') + '\n' +
+            '訓練日期時間：' + rec.tDate + ' ' + rec.tTime + '\n' +
+            '主攻項目：' + rec.focus + '\n' +
+            '課前體力：' + (rec.energy || '未填寫') + '\n' +
+            '【訓練課表明細】\n';
+  if (!rec.rows || rec.rows.length === 0) {
+    txt += '（無細項動作）\n';
   } else {
-    for (var i = 0; i < rowsData.length; i++) {
-      var r = rowsData.at(i);
-      body += (i + 1) + '. [' + r.d + ' ' + r.p + '] ' + r.n + '｜' + r.r + '｜' + r.w + '\n';
+    for (var i = 0; i < rec.rows.length; i++) {
+      var r = rec.rows.at(i);
+      txt += (i + 1) + '. [' + r.d + ' ' + r.p + '] ' + r.n + '｜' + r.r + '｜' + r.w + '\n';
     }
   }
+  return txt;
+}
 
+function triggerMail(subject, body) {
   var mailtoUrl = 'mailto:' + encodeURIComponent(TARGET_EMAIL) +
                   '?subject=' + encodeURIComponent(subject) +
                   '&body=' + encodeURIComponent(body);
   window.location.href = mailtoUrl;
+}
+
+function sendCurrentToEmail() {
+  var rec = {
+    uName: document.getElementById('uName').value || 'Agnes',
+    cName: document.getElementById('cName').value || '未填寫',
+    tDate: document.getElementById('tDate').value,
+    tTime: document.getElementById('tTime').value,
+    focus: getPillText('gFocus'),
+    energy: getPillText('gEnergy'),
+    rows: rowsData
+  };
+  var subject = '【重訓課表紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
+  triggerMail(subject, formatRecordText(rec));
+}
+
+function sendHistItemToEmail(i) {
+  var rec = histData.at(i);
+  if (!rec) return;
+  var subject = '【重訓歷史紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
+  triggerMail(subject, formatRecordText(rec));
+}
+
+function sendAllHistToEmail() {
+  if (histData.length === 0) return alert('目前沒有已儲存的歷史紀錄可以寄出喔！');
+  var subject = '【重訓全部歷史紀錄彙整】Agnes（共 ' + histData.length + ' 筆）';
+  var allBody = '以下為本機儲存的全部重訓紀錄彙整（共 ' + histData.length + ' 筆）：\n\n';
+  for (var i = 0; i < histData.length; i++) {
+    allBody += '==============================\n';
+    allBody += '第 ' + (i + 1) + ' 筆紀錄\n';
+    allBody += formatRecordText(histData.at(i)) + '\n';
+  }
+  triggerMail(subject, allBody);
 }
 
 function archiveRecord() {
@@ -147,6 +174,7 @@ function archiveRecord() {
     tDate: document.getElementById('tDate').value,
     tTime: document.getElementById('tTime').value,
     focus: getPillText('gFocus'),
+    energy: getPillText('gEnergy'),
     rows: JSON.parse(JSON.stringify(rowsData))
   });
   localStorage.setItem('agnes_hist_clean', JSON.stringify(histData));
@@ -181,12 +209,20 @@ function renderHist() {
       card.appendChild(line);
     }
 
+    var sendBtn = document.createElement('button');
+    sendBtn.type = 'button';
+    sendBtn.className = 'btn-sm btn-sm-blue';
+    sendBtn.innerText = '✉️ 寄出此筆紀錄給 Agnes';
+    sendBtn.setAttribute('onclick', 'sendHistItemToEmail(' + i + ')');
+    card.appendChild(sendBtn);
+
     var delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'btn-sm';
     delBtn.innerText = '🗑️ 刪除';
     delBtn.setAttribute('onclick', 'delHist(' + i + ')');
     card.appendChild(delBtn);
+
     box.appendChild(card);
   }
 }
