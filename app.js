@@ -124,11 +124,44 @@ function formatRecordText(rec) {
   return txt;
 }
 
-function triggerMail(subject, body) {
-  var mailtoUrl = 'mailto:' + encodeURIComponent(TARGET_EMAIL) +
-                  '?subject=' + encodeURIComponent(subject) +
-                  '&body=' + encodeURIComponent(body);
-  window.location.href = mailtoUrl;
+function sendMailDirect(subject, bodyText, btnEl) {
+  var oldLabel = btnEl ? btnEl.innerText : '';
+  if (btnEl) {
+    btnEl.innerText = '⏳ 正在直接傳送至信箱...';
+    btnEl.disabled = true;
+  }
+
+  fetch('https://formsubmit.co' + TARGET_EMAIL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      _subject: subject,
+      _template: 'box',
+      訓練報告內容: bodyText
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (btnEl) {
+      btnEl.innerText = oldLabel;
+      btnEl.disabled = false;
+    }
+    if (data.success === 'true' || data.success === true) {
+      alert('✅ 已直接寄出到 ' + TARGET_EMAIL + '！\n（首次使用請至信箱點擊 FormSubmit 的啟用確認信，之後每次都會秒收喔！）');
+    } else {
+      alert('⚠️ 傳送失敗：' + (data.message || '請稍後再試'));
+    }
+  })
+  .catch(function() {
+    if (btnEl) {
+      btnEl.innerText = oldLabel;
+      btnEl.disabled = false;
+    }
+    alert('❌ 網路連線異常，請確認手機網路是否暢通後重試。');
+  });
 }
 
 function sendCurrentToEmail() {
@@ -142,14 +175,15 @@ function sendCurrentToEmail() {
     rows: rowsData
   };
   var subject = '【重訓課表紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  triggerMail(subject, formatRecordText(rec));
+  var btn = document.querySelector('.btn-blue');
+  sendMailDirect(subject, formatRecordText(rec), btn);
 }
 
 function sendHistItemToEmail(i) {
   var rec = histData.at(i);
   if (!rec) return;
   var subject = '【重訓歷史紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  triggerMail(subject, formatRecordText(rec));
+  sendMailDirect(subject, formatRecordText(rec), null);
 }
 
 function sendAllHistToEmail() {
@@ -161,7 +195,7 @@ function sendAllHistToEmail() {
     allBody += '第 ' + (i + 1) + ' 筆紀錄\n';
     allBody += formatRecordText(histData.at(i)) + '\n';
   }
-  triggerMail(subject, allBody);
+  sendMailDirect(subject, allBody, null);
 }
 
 function archiveRecord() {
