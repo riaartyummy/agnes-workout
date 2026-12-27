@@ -2,6 +2,42 @@ var WEB3_KEY = 'de12375a-179e-4e63-880d-281cbcecb452';
 var rowsData = new Array();
 var histData = new Array();
 
+function runCoverAnim() {
+  var msg = '📋 歡迎來到 Agnes 訓練檔案，請教練先閱讀以下目標與需求...';
+  var box = document.getElementById('typeText');
+  if (!box) return;
+  box.innerText = '';
+  var idx = 0;
+  var timer = setInterval(function() {
+    box.innerText += msg.charAt(idx);
+    idx++;
+    if (idx >= msg.length) clearInterval(timer);
+  }, 35);
+
+  setTimeout(function() { document.getElementById('cStep1').classList.add('show'); }, 250);
+  setTimeout(function() { document.getElementById('cStep2').classList.add('show'); }, 750);
+  setTimeout(function() { document.getElementById('cStep3').classList.add('show'); }, 1250);
+  setTimeout(function() { document.getElementById('cStep4').classList.add('show'); }, 1750);
+}
+
+function openWorkoutForm() {
+  document.getElementById('coverScreen').style.display = 'none';
+  var app = document.getElementById('mainApp');
+  app.style.display = 'block';
+  app.style.animation = 'popIn 0.5s ease forwards';
+  window.scrollTo(0, 0);
+}
+
+function showCoverAgain() {
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('coverScreen').style.display = 'block';
+  document.getElementById('cStep1').classList.remove('show');
+  document.getElementById('cStep2').classList.remove('show');
+  document.getElementById('cStep3').classList.remove('show');
+  document.getElementById('cStep4').classList.remove('show');
+  runCoverAnim();
+}
+
 function loadAll() {
   var today = new Date().toISOString().split('T').at(0);
   var draft = null;
@@ -25,6 +61,7 @@ function loadAll() {
   try { histData = JSON.parse(localStorage.getItem('agnes_hist_clean')) || new Array(); } catch (e) { histData = new Array(); }
   renderRows();
   renderHist();
+  runCoverAnim();
 }
 
 function getPillText(groupId) {
@@ -162,7 +199,7 @@ function sendViaWeb3(subject, bodyText, btnEl) {
     body: JSON.stringify({
       access_key: WEB3_KEY,
       subject: subject,
-      from_name: 'Agnes 港風重訓紀錄室',
+      from_name: 'Agnes 舉鐵遊樂園',
       message: bodyText
     })
   })
@@ -269,26 +306,26 @@ function renderHist() {
     var sendBtn = document.createElement('button');
     sendBtn.type = 'button';
     sendBtn.className = 'btn-sm btn-sm-blue';
-    sendBtn.innerText = '🚀 直接送出此筆給 Agnes';
-    sendBtn.setAttribute('onclick', 'sendHistItemToEmail(' + i + ')');
-    card.appendChild(sendBtn);
+sendBtn.innerText = '🚀 直接送出此筆給 Agnes';
+sendBtn.setAttribute('onclick', 'sendHistItemToEmail(' + i + ')');
+card.appendChild(sendBtn);
 
-    var delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'btn-sm';
-    delBtn.innerText = '🗑️ 刪除';
-    delBtn.setAttribute('onclick', 'delHist(' + i + ')');
-    card.appendChild(delBtn);
+var delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'btn-sm';
+delBtn.innerText = '🗑️ 刪除';
+delBtn.setAttribute('onclick', 'delHist(' + i + ')');
+card.appendChild(delBtn);
 
-    box.appendChild(card);
-  }
+box.appendChild(card);
+}
 }
 
 function delHist(i) {
-  if (!confirm('確定要刪除這筆紀錄嗎？')) return;
-  histData.splice(i, 1);
-  localStorage.setItem('agnes_hist_clean', JSON.stringify(histData));
-  renderHist();
+if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+histData.splice(i, 1);
+localStorage.setItem('agnes_hist_clean', JSON.stringify(histData));
+renderHist();
 }
 
 loadAll();
