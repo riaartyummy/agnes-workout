@@ -28,15 +28,28 @@ function loadAll() {
 }
 
 function getPillText(groupId) {
-  var onBtn = document.getElementById(groupId).querySelector('.pill.on');
-  return onBtn ? onBtn.innerText : '';
+  var onBtns = document.getElementById(groupId).querySelectorAll('.pill.on');
+  if (onBtns.length === 0) return '未選擇';
+  var arr = new Array();
+  for (var i = 0; i < onBtns.length; i++) {
+    arr.push(onBtns.item(i).innerText);
+  }
+  return arr.join('、');
 }
 
 function restorePill(groupId, text) {
   if (!text) return;
   var list = document.getElementById(groupId).querySelectorAll('.pill');
-  for (var i = 0; i < list.length; i++) {
-    list.item(i).classList.toggle('on', list.item(i).innerText === text);
+  if (groupId === 'gFocus') {
+    var parts = text.split('、');
+    for (var i = 0; i < list.length; i++) {
+      var btnText = list.item(i).innerText;
+      list.item(i).classList.toggle('on', parts.indexOf(btnText) !== -1);
+    }
+  } else {
+    for (var j = 0; j < list.length; j++) {
+      list.item(j).classList.toggle('on', list.item(j).innerText === text);
+    }
   }
 }
 
@@ -51,6 +64,11 @@ function autoSave() {
     rows: rowsData
   };
   localStorage.setItem('agnes_draft_clean', JSON.stringify(draft));
+}
+
+function toggleFocus(btn) {
+  btn.classList.toggle('on');
+  autoSave();
 }
 
 function setPill(btn, groupId) {
