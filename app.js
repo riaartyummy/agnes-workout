@@ -127,11 +127,13 @@ function formatRecordText(rec) {
 function sendMailDirect(subject, bodyText, btnEl) {
   var oldLabel = btnEl ? btnEl.innerText : '';
   if (btnEl) {
-    btnEl.innerText = '⏳ 正在直接傳送至信箱...';
+    btnEl.innerText = '⏳ 正在背景傳送中...';
     btnEl.disabled = true;
   }
 
-  fetch('https://formsubmit.co' + TARGET_EMAIL, {
+  var apiUrl = 'https://formsubmit.co' + TARGET_EMAIL;
+
+  fetch(apiUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -150,9 +152,9 @@ function sendMailDirect(subject, bodyText, btnEl) {
       btnEl.disabled = false;
     }
     if (data.success === 'true' || data.success === true) {
-      alert('✅ 已直接寄出到 ' + TARGET_EMAIL + '！\n（首次使用請至信箱點擊 FormSubmit 的啟用確認信，之後每次都會秒收喔！）');
+      alert('✅ 已直接在背景寄出到 ' + TARGET_EMAIL + '！\n（首次使用請至信箱點擊 FormSubmit 的 Activate Form 啟用信，之後每次都會秒收！）');
     } else {
-      alert('⚠️ 傳送失敗：' + (data.message || '請稍後再試'));
+      alert('⚠️ 傳送提示：' + (data.message || '請先至信箱完成首次啟用確認'));
     }
   })
   .catch(function() {
@@ -160,7 +162,7 @@ function sendMailDirect(subject, bodyText, btnEl) {
       btnEl.innerText = oldLabel;
       btnEl.disabled = false;
     }
-    alert('❌ 網路連線異常，請確認手機網路是否暢通後重試。');
+    alert('❌ 網路連線異常，請確認網路暢通後重試。');
   });
 }
 
