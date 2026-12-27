@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agnes 港風重訓紀錄室</title>
+  <title>Agnes 港風重訓紀錄室 (v11)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px 12px 60px; background: #FDF6E3; font-family: sans-serif; color: #1E2421; }
     .wrap { max-width: 720px; margin: 0 auto; }
     .hd { background: #184E3B; color: #FFF8E7; border: 3px solid #1E2421; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 4px 4px 0 #F4A900; margin-bottom: 14px; font-weight: bold; font-size: 1.15rem; }
+    .ver-tag { display: inline-block; background: #F4A900; color: #1E2421; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; border: 1.5px solid #1E2421; }
     .card { background: #FFFDF7; border: 2.5px solid #1E2421; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 3px 3px 0 #1E2421; }
     .title { font-weight: bold; color: #184E3B; border-bottom: 2px dashed #184E3B; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -31,7 +32,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="hd">🏮 Agnes 港風重訓紀錄室</div>
+  <div class="hd">🏮 Agnes 港風重訓紀錄室 <span class="ver-tag">v11</span></div>
 
   <div class="card">
     <div class="title"><span>1. 基本資訊與課前狀態</span><span style="font-size:0.75rem;color:#D93829;">● 獨立填寫・自動暫存</span></div>
@@ -41,13 +42,13 @@
       <div><label>訓練日期</label><input type="date" id="tDate" onchange="document.getElementById('exD').value=this.value;autoSave()"></div>
       <div><label>訓練時間</label><input type="time" id="tTime" onchange="autoSave()"></div>
     </div>
-    <label>主攻項目</label>
+    <label>主攻項目（可複選）</label>
     <div class="row" id="gFocus">
-      <button type="button" class="pill on" onclick="setPill(this,'gFocus')">🍑 臀腿</button>
-      <button type="button" class="pill" onclick="setPill(this,'gFocus')">🦅 背部</button>
-      <button type="button" class="pill" onclick="setPill(this,'gFocus')">🛡️ 胸部</button>
-      <button type="button" class="pill" onclick="setPill(this,'gFocus')">🥥 肩部</button>
-      <button type="button" class="pill" onclick="setPill(this,'gFocus')">⚡ 核心全身</button>
+      <button type="button" class="pill on" onclick="toggleFocus(this)">🍑 臀腿</button>
+      <button type="button" class="pill" onclick="toggleFocus(this)">🦅 背部</button>
+      <button type="button" class="pill" onclick="toggleFocus(this)">🛡️ 胸部</button>
+      <button type="button" class="pill" onclick="toggleFocus(this)">🥥 肩部</button>
+      <button type="button" class="pill" onclick="toggleFocus(this)">⚡ 核心全身</button>
     </div>
     <label>課前體力狀態</label>
     <div class="row" id="gEnergy">
@@ -85,6 +86,7 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
+
