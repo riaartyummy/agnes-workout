@@ -1,3 +1,4 @@
+var TARGET_EMAIL = 'riaart.yummy@gmail.com';
 var rowsData = new Array();
 var histData = new Array();
 
@@ -124,9 +125,11 @@ function formatRecordText(rec) {
 }
 
 function submitViaFormSubmit(subject, bodyText) {
+  var f = document.getElementById('fsForm');
+  f.action = 'https://formsubmit.co' + String.fromCharCode(47) + TARGET_EMAIL;
   document.getElementById('fsSubject').value = subject;
   document.getElementById('fsBody').value = bodyText;
-  document.getElementById('fsForm').submit();
+  f.submit();
 }
 
 function sendCurrentToEmail() {
