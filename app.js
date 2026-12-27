@@ -1,4 +1,3 @@
-var TARGET_EMAIL = 'riaart.yummy@gmail.com';
 var rowsData = new Array();
 var histData = new Array();
 
@@ -124,46 +123,10 @@ function formatRecordText(rec) {
   return txt;
 }
 
-function sendMailDirect(subject, bodyText, btnEl) {
-  var oldLabel = btnEl ? btnEl.innerText : '';
-  if (btnEl) {
-    btnEl.innerText = '⏳ 正在背景傳送中...';
-    btnEl.disabled = true;
-  }
-
-  var apiUrl = 'https://formsubmit.co' + TARGET_EMAIL;
-
-  fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({
-      _subject: subject,
-      _template: 'box',
-      訓練報告內容: bodyText
-    })
-  })
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (btnEl) {
-      btnEl.innerText = oldLabel;
-      btnEl.disabled = false;
-    }
-    if (data.success === 'true' || data.success === true) {
-      alert('✅ 已直接在背景寄出到 ' + TARGET_EMAIL + '！\n（首次使用請至信箱點擊 FormSubmit 的 Activate Form 啟用信，之後每次都會秒收！）');
-    } else {
-      alert('⚠️ 傳送提示：' + (data.message || '請先至信箱完成首次啟用確認'));
-    }
-  })
-  .catch(function() {
-    if (btnEl) {
-      btnEl.innerText = oldLabel;
-      btnEl.disabled = false;
-    }
-    alert('❌ 網路連線異常，請確認網路暢通後重試。');
-  });
+function submitViaFormSubmit(subject, bodyText) {
+  document.getElementById('fsSubject').value = subject;
+  document.getElementById('fsBody').value = bodyText;
+  document.getElementById('fsForm').submit();
 }
 
 function sendCurrentToEmail() {
@@ -177,15 +140,14 @@ function sendCurrentToEmail() {
     rows: rowsData
   };
   var subject = '【重訓課表紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  var btn = document.querySelector('.btn-blue');
-  sendMailDirect(subject, formatRecordText(rec), btn);
+  submitViaFormSubmit(subject, formatRecordText(rec));
 }
 
 function sendHistItemToEmail(i) {
   var rec = histData.at(i);
   if (!rec) return;
   var subject = '【重訓歷史紀錄】' + rec.uName + ' - ' + rec.tDate + '（教練：' + rec.cName + '）';
-  sendMailDirect(subject, formatRecordText(rec), null);
+  submitViaFormSubmit(subject, formatRecordText(rec));
 }
 
 function sendAllHistToEmail() {
@@ -197,7 +159,7 @@ function sendAllHistToEmail() {
     allBody += '第 ' + (i + 1) + ' 筆紀錄\n';
     allBody += formatRecordText(histData.at(i)) + '\n';
   }
-  sendMailDirect(subject, allBody, null);
+  submitViaFormSubmit(subject, allBody);
 }
 
 function archiveRecord() {
@@ -248,7 +210,7 @@ function renderHist() {
     var sendBtn = document.createElement('button');
     sendBtn.type = 'button';
     sendBtn.className = 'btn-sm btn-sm-blue';
-    sendBtn.innerText = '✉️ 寄出此筆紀錄給 Agnes';
+    sendBtn.innerText = '🚀 直接送出此筆給 Agnes';
     sendBtn.setAttribute('onclick', 'sendHistItemToEmail(' + i + ')');
     card.appendChild(sendBtn);
 
