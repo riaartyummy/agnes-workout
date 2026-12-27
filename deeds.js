@@ -6,7 +6,7 @@ var AVAILABLE_SLOTS = {
   '2027-01-05': '19:00-21:00'
 };
 
-// ★ 2. 已預約教練或休假紀錄（有教練名字顯示「綠底綠框」；寫「休假」顯示灰底）
+// ★ 2. 已預約教練或休假紀錄（有教練名字顯示「綠底綠框」；寫「休假」顯示灰底無刪除線）
 var BOOKED_SLOTS = {
   // 範例：'2026-12-28': 'Jim 19:00'
 };
@@ -34,7 +34,7 @@ var BOOKED_SLOTS = {
     '.cal-day.ok .cal-num{color:#D93829;font-weight:900}' +
     '.cal-day.coach-ok .cal-num{color:#184E3B;font-weight:900}' +
     '.cal-tag{background:#F4A900;color:#1E2421;font-size:0.65rem;line-height:1.2;padding:2px;border-radius:4px;word-break:break-all}' +
-    '.cal-tag.bk{background:#999;color:#FFF;text-decoration:line-through}' +
+    '.cal-tag.bk{background:#888;color:#FFF}' +
     '.cal-tag.ck{background:#184E3B;color:#FFF}' +
     '.cal-detail{margin-top:8px;background:#1E2421;color:#F4A900;padding:7px 10px;border-radius:6px;font-size:0.82rem;font-weight:bold;text-align:center}' +
     '.book-box{display:none;margin-top:10px;background:#FFF;border:2px solid #D93829;border-radius:10px;padding:10px}' +
@@ -60,7 +60,6 @@ var BOOKED_SLOTS = {
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
-  // 判斷是否為「純時間格式」（例如 19:00-21:00），只要有中英文名字就回傳 false（顯示綠色）
   function isPureTime(str) {
     return /^[0-9\s:：\-~～\/、,.]+$/.test(str);
   }
@@ -186,7 +185,7 @@ var BOOKED_SLOTS = {
       if (typeof sendViaWeb3 === 'function') {
         sendViaWeb3(subject, msgBody, this);
         localBooked[selectedDate] = coach + ' ' + timeVal;
-localStorage.setItem('agnes_local_booked', JSON.stringify(localBooked));
+        localStorage.setItem('agnes_local_booked', JSON.stringify(localBooked));
 setTimeout(function() { renderCal(); }, 600);
 } else {
 alert('⚠️ 系統尚未載入完成，請重新整理網頁後再試！');
