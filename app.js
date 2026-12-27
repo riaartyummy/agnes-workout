@@ -168,3 +168,27 @@ function delHist(i) {
 }
 
 loadAll();
+if (mArr.length > 0) {
+var mLine = document.createElement('div');
+mLine.style.color = '#D93829';
+var mNames = new Array();
+for (var k = 0; k < mArr.length; k++) { mNames.push(mArr.at(k).name + mArr.at(k).score + '分'); }
+mLine.innerText = '📌 痠痛：' + mNames.join('、');
+card.appendChild(mLine);
+}
+var delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'btn-sm';
+delBtn.innerText = '🗑️ 刪除';
+delBtn.setAttribute('onclick', 'delHist(' + i + ')');
+card.appendChild(delBtn);
+box.appendChild(card);
+}
+}
+function delHist(i) {
+if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+histData.splice(i, 1);
+localStorage.setItem('agnes_hist_v4', JSON.stringify(histData));
+renderHist();
+}
+loadAll();
