@@ -10,33 +10,37 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px 12px 60px; background: #FDF6E3; font-family: sans-serif; color: #1E2421; }
     .wrap { max-width: 720px; margin: 0 auto; }
-    @keyframes popIn { 0% { opacity: 0; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0); } }
-    @keyframes scrollLeft { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
-    .s1 { opacity: 0; animation: popIn 0.5s ease 0.1s forwards; }
-    .s2 { opacity: 0; animation: popIn 0.5s ease 0.3s forwards; }
-    .s3 { opacity: 0; animation: popIn 0.5s ease 0.5s forwards; }
-    .s4 { opacity: 0; animation: popIn 0.5s ease 0.7s forwards; }
-    .s5 { opacity: 0; animation: popIn 0.5s ease 0.9s forwards; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); box-shadow: 3px 3px 0 #1E2421; }
+      50% { transform: scale(1.02); box-shadow: 5px 5px 0 #F4A900; }
+    }
+    .s1 { opacity: 0; animation: popIn 0.6s ease 0.2s forwards; }
+    .s2 { opacity: 0; animation: popIn 0.6s ease 0.6s forwards; }
+    .s3 { opacity: 0; animation: popIn 0.6s ease 1.0s forwards; }
+    .s4 { opacity: 0; animation: popIn 0.6s ease 1.4s forwards, pulseBtn 1.8s ease 2.0s infinite; }
+
     .hd { background: #184E3B; color: #FFF8E7; border: 3px solid #1E2421; border-radius: 12px; padding: 14px 12px; text-align: center; box-shadow: 4px 4px 0 #F4A900; margin-bottom: 14px; }
-    .hd-title { font-weight: bold; font-size: 1.25rem; }
-    .hd-sub { font-size: 0.86rem; color: #F4A900; margin-top: 4px; font-weight: bold; }
-    .ver-tag { display: inline-block; background: #F4A900; color: #1E2421; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; border: 1.5px solid #1E2421; }
-    .marquee-wrap { background: #1E2421; border: 2.5px solid #D93829; border-radius: 10px; padding: 10px 0; margin-bottom: 14px; overflow: hidden; box-shadow: 3px 3px 0 #184E3B; }
-    .marquee-badge { padding: 0 12px 6px; font-size: 0.82rem; font-weight: bold; color: #F4A900; border-bottom: 1px dashed rgba(244,169,0,0.4); margin-bottom: 8px; }
-    .marquee-scroll { overflow: hidden; white-space: nowrap; }
-    .marquee-track { display: inline-block; padding-left: 100%; animation: scrollLeft 20s linear infinite; }
-    .marquee-track:hover, .marquee-track:active { animation-play-state: paused; }
-    .marquee-text { font-size: 1.15rem; font-weight: 900; color: #FFF8E7; }
-    .cover-box { background: #FFFDF7; border: 2.5px solid #1E2421; border-radius: 14px; padding: 14px; margin-bottom: 16px; box-shadow: 4px 4px 0 #184E3B; }
-    .cover-sec { background: #FFF8E7; border: 2px solid #184E3B; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
-    .cover-hd { font-weight: bold; font-size: 0.94rem; color: #184E3B; margin-bottom: 6px; }
+    .hd-title { font-weight: bold; font-size: 1.25rem; line-height: 1.3; }
+    .hd-sub { font-size: 0.86rem; color: #F4A900; margin-top: 5px; font-weight: bold; }
+    .ver-tag { display: inline-block; background: #F4A900; color: #1E2421; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; border: 1.5px solid #1E2421; }
+
+    .cover-box { background: #FFFDF7; border: 2.5px solid #1E2421; border-radius: 14px; padding: 16px 14px; margin-bottom: 18px; box-shadow: 4px 4px 0 #184E3B; }
+    .type-bar { background: #1E2421; color: #F4A900; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; }
+    .cover-sec { background: #FFF8E7; border: 2px solid #184E3B; border-radius: 10px; padding: 11px 12px; margin-bottom: 11px; }
+    .cover-hd { font-weight: bold; font-size: 0.94rem; color: #184E3B; margin-bottom: 7px; }
     .tag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
     .goal-tag { background: #FFF; border: 1.5px solid #1E2421; border-radius: 8px; padding: 6px 8px; font-size: 0.82rem; font-weight: bold; }
     .goal-tag span { color: #D93829; }
-    .list-item { font-size: 0.84rem; line-height: 1.55; margin-bottom: 4px; font-weight: bold; }
+    .list-item { font-size: 0.84rem; line-height: 1.6; margin-bottom: 4px; font-weight: bold; color: #2B332F; }
     .list-item b { color: #1D5B8C; }
-    .deed-row { background: #FFF; border-left: 4px solid #D93829; padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; font-size: 0.84rem; font-weight: bold; line-height: 1.5; }
-    .enter-btn { display: block; width: 100%; padding: 13px; background: #D93829; color: #FFF; border: 2.5px solid #1E2421; border-radius: 10px; font-weight: bold; font-size: 0.98rem; cursor: pointer; margin-top: 12px; }
+
+    .enter-btn { display: block; width: 100%; padding: 13px; background: #D93829; color: #FFF; border: 2.5px solid #1E2421; border-radius: 10px; font-weight: bold; font-size: 0.98rem; text-align: center; cursor: pointer; margin-top: 14px; }
+
     .card { background: #FFFDF7; border: 2.5px solid #1E2421; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 3px 3px 0 #1E2421; }
     .title { font-weight: bold; color: #184E3B; border-bottom: 2px dashed #184E3B; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -60,15 +64,13 @@
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="hd-title">Agnes舉鐵遊樂園 <span class="ver-tag">v30</span></div>
+    <div class="hd-title">Agnes舉鐵遊樂園 <span class="ver-tag">v25</span></div>
     <div class="hd-sub">教練課表登錄區</div>
   </div>
 
+  <!-- 1. 獨立動態封面區（純 CSS 自動依序彈出） -->
   <div id="coverScreen" class="cover-box">
-    <div class="marquee-wrap">
-      <div class="marquee-badge">📢 最新教練協助改善跑馬燈（按住可暫停）</div>
-      <div class="marquee-scroll"><div class="marquee-track"><span class="marquee-text" id="marqueeContent">載入中...</span></div></div>
-    </div>
+    <div class="type-bar" id="typeText">📋 歡迎來到 Agnes 訓練檔案，請教練先閱讀以下重點：</div>
 
     <div class="cover-sec s1">
       <div class="cover-hd">🎯 一、體態雕塑目標</div>
@@ -93,14 +95,12 @@
       <div class="list-item">• <b>獨立調整力：</b>學會自我判斷錯誤與修正，並能依身體狀況調整強度。</div>
     </div>
 
-    <div class="cover-sec s4" style="border-color:#D93829;">
-      <div class="cover-hd" style="color:#D93829;">🏆 四、過往教練協助改善事蹟紀錄</div>
-      <div id="deedList"></div>
-    </div>
-
-    <button type="button" class="enter-btn s5" onclick="document.getElementById('coverScreen').style.display='none';document.getElementById('mainApp').style.display='block';window.scrollTo(0,0);">🚀 閱讀完成，進入教練課表登錄區 →</button>
+    <button type="button" class="enter-btn s4" onclick="document.getElementById('coverScreen').style.display='none';document.getElementById('mainApp').style.display='block';window.scrollTo(0,0);">
+      🚀 閱讀完成，進入教練課表登錄區 →
+    </button>
   </div>
 
+  <!-- 2. 教練課表登錄區 -->
   <div id="mainApp" style="display:none;">
     <div style="text-align:right;margin-bottom:8px;">
       <button type="button" class="btn-sm" style="margin:0;background:#FFF8E7;" onclick="document.getElementById('mainApp').style.display='none';document.getElementById('coverScreen').style.display='block';">📋 重新查看 Agnes 訓練目標封面</button>
@@ -131,7 +131,10 @@
     </div>
 
     <div class="card">
-      <div class="title"><span>2. 教練訓練課表</span><span style="font-size:0.76rem;color:#D93829;">在這裡教練彼此看不到對方紀錄，但紙本看得到哦！</span></div>
+      <div class="title">
+        <span>2. 教練訓練課表</span>
+        <span style="font-size:0.76rem;color:#D93829;">在這裡教練彼此看不到對方紀錄，但紙本看得到哦！</span>
+      </div>
       <div class="grid">
         <div><label>訓練日期</label><input type="date" id="exD"></div>
         <div><label>訓練部位</label><select id="exP"><option>臀部</option><option>大腿前側</option><option>大腿後側</option><option>背部</option><option>胸部</option><option>肩部</option><option>手臂</option><option>核心</option></select></div>
@@ -159,6 +162,6 @@
   </div>
 </div>
 
-<script src="app.js?v=30"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
