@@ -126,7 +126,8 @@ function formatRecordText(rec) {
 
 function submitViaFormSubmit(subject, bodyText) {
   var f = document.getElementById('fsForm');
-  f.action = 'https://formsubmit.co' + String.fromCharCode(47) + TARGET_EMAIL;
+  var slash = String.fromCharCode(47);
+  f.action = 'https:' + slash + slash + 'formsubmit.co' + slash + TARGET_EMAIL;
   document.getElementById('fsSubject').value = subject;
   document.getElementById('fsBody').value = bodyText;
   f.submit();
