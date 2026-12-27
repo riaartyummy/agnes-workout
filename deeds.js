@@ -6,8 +6,6 @@ var AVAILABLE_SLOTS = {
   '2027-01-05': '19:00-21:00'
 };
 
-var BOOKING_WEB3_KEY = 'de12375a-179e-4e63-880d-281cbcecb452';
-
 (function initScheduleCalendar() {
   var cover = document.getElementById('coverScreen');
   if (!cover) return;
@@ -68,9 +66,7 @@ var BOOKING_WEB3_KEY = 'de12375a-179e-4e63-880d-281cbcecb452';
         '<div class="cal-wk">日</div><div class="cal-wk">一</div><div class="cal-wk">二</div>' +
         '<div class="cal-wk">三</div><div class="cal-wk">四</div><div class="cal-wk">五</div><div class="cal-wk">六</div>';
 
-    for (var e = 0; e < firstDay; e++) {
-      html += '<div class="cal-day empty"></div>';
-    }
+    for (var e = 0; e < firstDay; e++) { html += '<div class="cal-day empty"></div>'; }
 
     for (var d = 1; d <= daysInMonth; d++) {
       var dateStr = curY + '-' + pad(curM + 1) + '-' + pad(d);
@@ -125,49 +121,21 @@ var BOOKING_WEB3_KEY = 'de12375a-179e-4e63-880d-281cbcecb452';
       if (!coach) return alert('請輸入教練名字！');
       if (!timeVal) return alert('請輸入確認上課時間！');
 
-      var btn = this;
-      var oldTxt = btn.innerText;
-      btn.innerText = '⏳ 正在傳送約課通知給 Agnes...';
-      btn.disabled = true;
-
-      var s = String.fromCharCode(47);
-      var d = String.fromCharCode(46);
-      var endpoint = 'https:' + s + s + 'api' + d + 'web3forms' + d + 'com' + s + 'submit';
-
-      var msgBody = '【Agnes 課程預約通知】\n' +
+      var subject = '【課程預約通知】' + selectedDate + ' ' + timeVal + '（教練：' + coach + '）';
+      var msgBody = '學員：Agnes\n' +
                     '指導教練：' + coach + '\n' +
                     '預約日期：' + selectedDate + '\n' +
-                    '上課時間：' + timeVal + '\n' +
+                    '確認上課時間：' + timeVal + '\n' +
                     '（原開放時段：' + selectedSlot + '）';
 
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          access_key: BOOKING_WEB3_KEY,
-          subject: '【課程預約通知】' + selectedDate + ' ' + timeVal + '（教練：' + coach + '）',
-          from_name: 'Agnes 舉鐵遊樂園 - 約課月曆',
-          message: msgBody
-        })
-      })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        btn.innerText = oldTxt;
-        btn.disabled = false;
-        if (data.success) {
-          alert('✅ 已成功將 ' + selectedDate + ' (' + timeVal + ') 的約課通知寄給 Agnes！');
-          document.getElementById('bookBox').style.display = 'none';
-        } else {
-          alert('⚠️ 傳送失敗：' + (data.message || '請稍後再試'));
-        }
-      })
-      .catch(function() {
-        btn.innerText = oldTxt;
-        btn.disabled = false;
-        alert('❌ 網路連線異常，請確認網路暢通後重試。');
-      });
+      if (typeof sendViaWeb3 === 'function') {
+        sendViaWeb3(subject, msgBody, this);
+      } else {
+        alert('⚠️ 系統尚未載入完成，請重新整理網頁後再試！');
+      }
     };
   }
 
   renderCal();
 })();
+
