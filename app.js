@@ -131,9 +131,9 @@ function sendViaWeb3(subject, bodyText, btnEl) {
     btnEl.disabled = true;
   }
 
-
-  var slash = String.fromCharCode(47);
-  var endpoint = 'https:' + slash + slash + 'https://web3forms.com' + slash + 'submit';
+  var s = String.fromCharCode(47);
+  var d = String.fromCharCode(46);
+  var endpoint = 'https:' + s + s + 'api' + d + 'web3forms' + d + 'com' + s + 'submit';
 
   fetch(endpoint, {
     method: 'POST',
