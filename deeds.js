@@ -1,4 +1,4 @@
-// ★ 1. 開放約課的日期與時段（顯示紅框黃底）
+// ★ 1. 開放約課的日期與時段（純時間格式，顯示紅框黃底）
 var AVAILABLE_SLOTS = {
   '2026-12-28': '19:00-21:00',
   '2026-12-30': '10:00-12:00 / 19:30-21:00',
@@ -6,9 +6,9 @@ var AVAILABLE_SLOTS = {
   '2027-01-05': '19:00-21:00'
 };
 
-// ★ 2. 已預約或休假紀錄（填入教練名字會顯示「綠底綠框」；若寫「休假」則顯示灰底）
+// ★ 2. 已預約教練或休假紀錄（有教練名字顯示「綠底綠框」；寫「休假」顯示灰底）
 var BOOKED_SLOTS = {
-  // 範例：'2026-12-28': '已約(Alex教練)' 或 '休假'
+  // 範例：'2026-12-28': 'Jim 19:00'
 };
 
 (function initScheduleCalendar() {
@@ -60,6 +60,11 @@ var BOOKED_SLOTS = {
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
+  // 判斷是否為「純時間格式」（例如 19:00-21:00），只要有中英文名字就回傳 false（顯示綠色）
+  function isPureTime(str) {
+    return /^[0-9\s:：\-~～\/、,.]+$/.test(str);
+  }
+
   function renderCal() {
     var firstDay = new Date(curY, curM, 1).getDay();
     var daysInMonth = new Date(curY, curM + 1, 0).getDate();
@@ -92,7 +97,11 @@ var BOOKED_SLOTS = {
         var tagCls = isRestOnly ? 'cal-tag bk' : 'cal-tag ck';
         html += '<div class="' + boxCls + '"><div class="cal-num">' + d + '</div><div class="' + tagCls + '">' + bookedInfo + '</div></div>';
       } else if (slot) {
-        html += '<div class="cal-day ok" data-date="' + dateStr + '" data-slot="' + slot + '"><div class="cal-num">' + d + '</div><div class="cal-tag">' + slot + '</div></div>';
+        if (!isPureTime(slot)) {
+          html += '<div class="cal-day coach-ok"><div class="cal-num">' + d + '</div><div class="cal-tag ck">' + slot + '</div></div>';
+        } else {
+          html += '<div class="cal-day ok" data-date="' + dateStr + '" data-slot="' + slot + '"><div class="cal-num">' + d + '</div><div class="cal-tag">' + slot + '</div></div>';
+        }
       } else {
         html += '<div class="cal-day"><div class="cal-num">' + d + '</div></div>';
       }
@@ -112,7 +121,7 @@ var BOOKED_SLOTS = {
         '<div style="font-weight:bold;color:#184E3B;margin-bottom:6px;">⚙️ Agnes後台使用</div>' +
         '<div class="book-grid">' +
           '<div><label>選擇日期</label><input type="date" id="mgDate"></div>' +
-          '<div><label>時段 / 教練 / 休假</label><input id="mgVal" placeholder="如：已約(Alex教練) 或 休假"></div>' +
+          '<div><label>時段 / 教練 / 休假</label><input id="mgVal" placeholder="如：Jim 19:00 或 休假"></div>' +
         '</div>' +
         '<button type="button" class="btn-sm" style="background:#184E3B;color:#FFF;" id="mgAddBtn">➕ 加入清單並產生設定碼</button>' +
         '<textarea id="mgOut" style="width:100%;height:95px;margin-top:6px;font-size:0.75rem;border-radius:6px;padding:6px;" readonly></textarea>' +
@@ -137,7 +146,7 @@ var BOOKED_SLOTS = {
       var dt = document.getElementById('mgDate').value;
       var val = document.getElementById('mgVal').value.trim();
       if (!dt || !val) return alert('請選擇日期並輸入時段、教練名字或「休假」');
-      if (val.indexOf(':') !== -1 && val.indexOf('已約') === -1 && val !== '休假') {
+      if (isPureTime(val)) {
         delete BOOKED_SLOTS[dt];
         AVAILABLE_SLOTS[dt] = val;
       } else {
@@ -176,14 +185,15 @@ var BOOKED_SLOTS = {
 
       if (typeof sendViaWeb3 === 'function') {
         sendViaWeb3(subject, msgBody, this);
-        localBooked[selectedDate] = '已約(' + coach + ')';
-        localStorage.setItem('agnes_local_booked', JSON.stringify(localBooked));
-        setTimeout(function() { renderCal(); }, 600);
-      } else {
-        alert('⚠️ 系統尚未載入完成，請重新整理網頁後再試！');
-      }
-    };
-  }
+        localBooked[selectedDate] = coach + ' ' + timeVal;
+localStorage.setItem('agnes_local_booked', JSON.stringify(localBooked));
+setTimeout(function() { renderCal(); }, 600);
+} else {
+alert('⚠️ 系統尚未載入完成，請重新整理網頁後再試！');
+}
+};
+}
 
-  renderCal();
+renderCal();
 })();
+
