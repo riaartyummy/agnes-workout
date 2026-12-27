@@ -58,6 +58,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .grid-4 {
       display: grid;
@@ -85,12 +87,14 @@
     }
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .pill {
-      padding: 6px 11px;
+      padding: 6px 12px;
       border: 2px solid var(--dark);
       border-radius: 99px;
       background: #FFF;
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 700;
+      color: var(--dark);
       cursor: pointer;
     }
     .pill.active { background: var(--green); color: #FFF; }
@@ -273,15 +277,15 @@
       <div>
         <label>訓練部位</label>
         <select id="exPart">
-          <option>臀部</option>
-          <option>大腿前側</option>
-          <option>大腿後側</option>
-          <option>背部</option>
-          <option>胸部</option>
-          <option>肩部</option>
-          <option>手臂</option>
-          <option>核心</option>
-          <option>全身複合</option>
+          <option value="臀部">臀部</option>
+          <option value="大腿前側">大腿前側</option>
+          <option value="大腿後側">大腿後側</option>
+          <option value="背部">背部</option>
+          <option value="胸部">胸部</option>
+          <option value="肩部">肩部</option>
+          <option value="手臂">手臂</option>
+          <option value="核心">核心</option>
+          <option value="全身複合">全身複合</option>
         </select>
       </div>
       <div><label>訓練動作名稱</label><input type="text" id="exName" placeholder="如：槓鈴臀推"></div>
@@ -318,49 +322,15 @@
           <circle cx="91" cy="43" r="2.5" fill="#1E2421"/>
           <circle cx="109" cy="43" r="2.5" fill="#1E2421"/>
           <path d="M95,49 Q100,54 105,49" fill="none" stroke="#1E2421" stroke-width="2" stroke-linecap="round"/>
-          <path d="M74,74 L126,74 L132,175 L68,175 Z" fill="#EFECE2" stroke="#1E2421" stroke-width="2"/>
-背面肌群
-
-
-
-
-
-
-👆 點選上方小人肌群設定分數與感受
-
-
-痠痛度：
-
-6/10
-
-
-💦 正常酸爽
-🔥 泵感十足
-⚡ 緊繃卡住
-⚠️ 關節微刺
-
-
-
-
-4. 自我診斷與報告匯出
-💡 點選痠痛部位後，系統會自動產生恢復與代償診斷建議。
-
-📥 下載報告圖 (PNG)
-💾 儲存至歷史紀錄
-
-✨ 報告圖預覽（手機也可長按圖片儲存）
-5. 歷史訓練紀錄列表0 筆
-尚無歷史紀錄
-
-const state = {
+var state = {
 focus: '臀腿訓練',
 energy: '電力滿格',
-exercises: [],
+exercises: new Array(),
 muscles: {},
 activeId: null,
-history: []
+history: new Array()
 };
-const META = {
+var META = {
 front_delt: { name: '前三角肌', side: 'front', lx: 69, ly: 86, right: false, ty: 72 },
 chest:      { name: '胸大肌',   side: 'front', lx: 90, ly: 93, right: false, ty: 112 },
 biceps:     { name: '肱二頭肌', side: 'front', lx: 62, ly: 116, right: false, ty: 152 },
@@ -376,11 +346,11 @@ hamstrings: { name: '腿後肌群', side: 'back',  lx: 85, ly: 230, right: false
 calves:     { name: '小腿肌群', side: 'back',  lx: 114, ly: 278, right: true, ty: 278 }
 };
 window.addEventListener('DOMContentLoaded', function() {
-const now = new Date();
-const yyyy = now.getFullYear();
-const mm = String(now.getMonth() + 1).padStart(2, '0');
-const dd = String(now.getDate()).padStart(2, '0');
-const d = yyyy + '-' + mm + '-' + dd;
+var now = new Date();
+var yyyy = now.getFullYear();
+var mm = String(now.getMonth() + 1).padStart(2, '0');
+var dd = String(now.getDate()).padStart(2, '0');
+var d = yyyy + '-' + mm + '-' + dd;
 document.getElementById('tDate').value = d;
 document.getElementById('exDate').value = d;
 document.getElementById('tTime').value = now.toTimeString().slice(0, 5);
@@ -391,12 +361,12 @@ bindPills('focusRow', 'focus');
 bindPills('energyRow', 'energy');
 document.querySelectorAll('.mz').forEach(function(el) {
 el.addEventListener('click', function() {
-const id = el.dataset.id;
+var id = el.getAttribute('data-id');
 if (!state.muscles[id]) {
 state.muscles[id] = {
 id: id,
-name: el.dataset.name,
-side: el.dataset.side,
+name: el.getAttribute('data-name'),
+side: el.getAttribute('data-side'),
 score: 6,
 feel: '正常酸爽'
 };
@@ -410,15 +380,15 @@ btn.addEventListener('click', function() {
 if (!state.activeId) return;
 document.querySelectorAll('#feelRow .pill').forEach(function(b) { b.classList.remove('active'); });
 btn.classList.add('active');
-state.muscles[state.activeId].feel = btn.dataset.f;
+state.muscles[state.activeId].feel = btn.getAttribute('data-f');
 refreshUI();
 });
 });
 try {
-const saved = localStorage.getItem('agnes_lite_hist');
-state.history = saved ? JSON.parse(saved) : [];
+var saved = localStorage.getItem('agnes_lite_hist');
+state.history = saved ? JSON.parse(saved) : new Array();
 } catch (e) {
-state.history = [];
+state.history = new Array();
 }
 renderHist();
 });
@@ -427,17 +397,17 @@ document.querySelectorAll('#' + rowId + ' .pill').forEach(function(btn) {
 btn.addEventListener('click', function() {
 document.querySelectorAll('#' + rowId + ' .pill').forEach(function(b) { b.classList.remove('active'); });
 btn.classList.add('active');
-state[key] = btn.dataset.v;
+state[key] = btn.getAttribute('data-v');
 refreshUI();
 });
 });
 }
 function addEx() {
-const date = document.getElementById('exDate').value || document.getElementById('tDate').value;
-const part = document.getElementById('exPart').value;
-const name = document.getElementById('exName').value.trim();
-const reps = document.getElementById('exReps').value.trim() || '-';
-const weight = document.getElementById('exWeight').value.trim() || '-';
+var date = document.getElementById('exDate').value || document.getElementById('tDate').value;
+var part = document.getElementById('exPart').value;
+var name = document.getElementById('exName').value.trim();
+var reps = document.getElementById('exReps').value.trim() || '-';
+var weight = document.getElementById('exWeight').value.trim() || '-';
 if (!name) {
 alert('請輸入動作名稱');
 return;
@@ -455,7 +425,7 @@ renderEx();
 buildReport(false);
 }
 function renderEx() {
-const tb = document.getElementById('exBody');
+var tb = document.getElementById('exBody');
 if (state.exercises.length === 0) {
 tb.innerHTML = '尚未新增動作';
 return;
@@ -479,7 +449,7 @@ refreshUI();
 function delMuscle(id, ev) {
 if (ev) ev.stopPropagation();
 delete state.muscles[id];
-const keys = Object.keys(state.muscles);
+var keys = Object.keys(state.muscles);
 state.activeId = keys.length > 0 ? keys[keys.length - 1] : null;
 refreshUI();
 }
@@ -490,30 +460,30 @@ return '#E62E5C';
 }
 function refreshUI() {
 document.querySelectorAll('.mz').forEach(function(el) {
-const id = el.dataset.id;
+var id = el.getAttribute('data-id');
 el.classList.remove('lv1', 'lv2', 'lv3', 'sel');
 if (state.muscles[id]) {
-const s = state.muscles[id].score;
+var s = state.muscles[id].score;
 el.classList.add(s <= 3 ? 'lv1' : s <= 7 ? 'lv2' : 'lv3');
 }
 if (id === state.activeId) el.classList.add('sel');
 });
-const ep = document.getElementById('editPanel');
-const et = document.getElementById('editTitle');
+var ep = document.getElementById('editPanel');
+var et = document.getElementById('editTitle');
 if (state.activeId && state.muscles[state.activeId]) {
-const m = state.muscles[state.activeId];
+var m = state.muscles[state.activeId];
 et.textContent = '🎯 正在設定：【' + m.name + '】';
 ep.style.display = 'block';
 document.getElementById('sSlider').value = m.score;
 document.getElementById('sVal').textContent = m.score + '/10';
 document.querySelectorAll('#feelRow .pill').forEach(function(b) {
-b.classList.toggle('active', b.dataset.f === m.feel);
+b.classList.toggle('active', b.getAttribute('data-f') === m.feel);
 });
 } else {
 et.textContent = '👆 點選上方小人肌群設定分數與感受';
 ep.style.display = 'none';
 }
-const list = Object.values(state.muscles);
+var list = Object.values(state.muscles);
 document.getElementById('mCount').textContent = '已標記 ' + list.length + ' 處';
 document.getElementById('chipList').innerHTML = list.map(function(m) {
 return '' +
@@ -526,12 +496,12 @@ buildReport(false);
 }
 }
 function getDiagnosis() {
-const list = Object.values(state.muscles);
+var list = Object.values(state.muscles);
 if (list.length === 0) {
 return '💡 點選痠痛部位後，系統會自動產生恢復與代償診斷建議。';
 }
-const notes = [];
-const joint = list.filter(function(m) { return m.feel === '關節微刺'; });
+var notes = new Array();
+var joint = list.filter(function(m) { return m.feel === '關節微刺'; });
 if (joint.length > 0) {
 notes.push('⚠️ 關節警示：【' + joint.map(function(j) { return j.name; }).join('、') + '】有微刺感，請冰敷觀察並告知教練調整動作。');
 }
@@ -541,7 +511,7 @@ notes.push('🔍 代償提醒：上斜方肌比背闊肌更有感，下次拉背
 if (state.focus === '臀腿訓練' && (state.muscles.lower_back ? state.muscles.lower_back.score : 0) >= 6) {
 notes.push('🔍 核心提醒：下背負擔偏高，深蹲或硬舉時請加強核心繃緊與骨盆中立。');
 }
-const high = list.filter(function(m) { return m.score >= 8; });
+var high = list.filter(function(m) { return m.score >= 8; });
 if (high.length > 0) {
 notes.push('🔥 高度痠痛：【' + high.map(function(h) { return h.name; }).join('、') + '】達 8 分以上，未來 48 小時請加強補水與睡眠修復。');
 }
@@ -552,14 +522,14 @@ return notes.join('
 ');
 }
 function buildReport(download) {
-const cvs = document.getElementById('cvs');
-const ctx = cvs.getContext('2d');
-const W = cvs.width, H = cvs.height;
-const trainee = document.getElementById('trainee').value || 'Agnes';
-const coach = document.getElementById('coach').value || '教練';
-const tDate = document.getElementById('tDate').value;
-const tTime = document.getElementById('tTime').value;
-const list = Object.values(state.muscles);
+var cvs = document.getElementById('cvs');
+var ctx = cvs.getContext('2d');
+var W = cvs.width, H = cvs.height;
+var trainee = document.getElementById('trainee').value || 'Agnes';
+var coach = document.getElementById('coach').value || '教練';
+var tDate = document.getElementById('tDate').value;
+var tTime = document.getElementById('tTime').value;
+var list = Object.values(state.muscles);
 ctx.fillStyle = '#FDF6E3';
 ctx.fillRect(0, 0, W, H);
 ctx.strokeStyle = '#184E3B';
@@ -571,7 +541,7 @@ ctx.fillText('訓練後人體肌肉痠痛與課表報告', 40, 62);
 ctx.fillStyle = '#D93829';
 ctx.font = '700 18px "Noto Sans TC", sans-serif';
 ctx.fillText('學員：' + trainee + ' ｜ 教練：' + coach + ' ｜ 主攻：' + state.focus + ' ｜ 狀態：' + state.energy, 40, 94);
-const infoR = tDate + ' ' + tTime + ' ｜ 標記 ' + list.length + ' 處';
+var infoR = tDate + ' ' + tTime + ' ｜ 標記 ' + list.length + ' 處';
 ctx.fillStyle = '#333';
 ctx.fillText(infoR, W - 40 - ctx.measureText(infoR).width, 62);
 ctx.fillStyle = '#FFFDF7';
@@ -591,8 +561,8 @@ ctx.fillStyle = '#888';
 ctx.fillText('（未填寫細項動作）', 56, 164);
 } else {
 state.exercises.slice(0, 6).forEach(function(ex, i) {
-const x = (i % 2 === 0) ? 56 : 560;
-const y = 162 + Math.floor(i / 2) * 24;
+var x = (i % 2 === 0) ? 56 : 560;
+var y = 162 + Math.floor(i / 2) * 24;
 ctx.fillText('• [' + ex.date + ' ' + ex.part + '] ' + ex.name + '｜' + ex.reps + '｜' + ex.weight, x, y);
 });
 }
@@ -610,11 +580,11 @@ ctx.strokeStyle = '#CCC';
 ctx.stroke();
 drawChar(ctx, 295, 285, 'front', '正面肌群');
 drawChar(ctx, 805, 285, 'back', '背面肌群');
-const legends = [
-['#169C89', '輕微(1-3)', 660],
-['#E86A17', '中度(4-7)', 780],
-['#E62E5C', '高度(8-10)', 900]
-];
+var legends = new Array(
+new Array('#169C89', '輕微(1-3)', 660),
+new Array('#E86A17', '中度(4-7)', 780),
+new Array('#E62E5C', '高度(8-10)', 900)
+);
 legends.forEach(function(item) {
 ctx.fillStyle = item[0];
 ctx.beginPath();
@@ -636,13 +606,13 @@ ctx.font = '900 16px "Noto Sans TC", sans-serif';
 ctx.fillText('🩺 自我診斷小貼士：', 56, 682);
 ctx.fillStyle = '#222';
 ctx.font = '700 15px "Noto Sans TC", sans-serif';
-const plainDiag = getDiagnosis().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+var plainDiag = getDiagnosis().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 ctx.fillText(plainDiag.slice(0, 68), 56, 710);
-const url = cvs.toDataURL('image/png');
+var url = cvs.toDataURL('image/png');
 document.getElementById('prevArea').style.display = 'block';
 document.getElementById('prevImg').src = url;
 if (download) {
-const a = document.createElement('a');
+var a = document.createElement('a');
 a.download = trainee + '重訓報告' + tDate + '.png';
 a.href = url;
 document.body.appendChild(a);
@@ -686,9 +656,9 @@ ctx.stroke();
 ctx.fillRect(75, 175, 21, 130); ctx.strokeRect(75, 175, 21, 130);
 ctx.fillRect(104, 175, 21, 130); ctx.strokeRect(104, 175, 21, 130);
 Object.values(state.muscles).filter(function(m) { return m.side === side; }).forEach(function(m) {
-const meta = META[m.id];
+var meta = META[m.id];
 if (!meta) return;
-const c = lvColor(m.score);
+var c = lvColor(m.score);
 ctx.fillStyle = c;
 ctx.beginPath();
 ctx.arc(meta.lx, meta.ly, 11, 0, Math.PI * 2);
@@ -700,10 +670,10 @@ ctx.beginPath();
 ctx.moveTo(meta.lx, meta.ly);
 ctx.lineTo(meta.right ? 146 : 54, meta.ty);
 ctx.stroke();
-const txt = m.name + ' ' + m.score + '/10';
+var txt = m.name + ' ' + m.score + '/10';
 ctx.font = '900 13px "Noto Sans TC", sans-serif';
-const tw = ctx.measureText(txt).width + 16;
-const bx = meta.right ? 146 : 54 - tw;
+var tw = ctx.measureText(txt).width + 16;
+var bx = meta.right ? 146 : 54 - tw;
 ctx.fillStyle = '#FFF';
 ctx.beginPath();
 ctx.roundRect(bx, meta.ty - 13, tw, 24, 6);
@@ -727,18 +697,19 @@ muscles: JSON.parse(JSON.stringify(state.muscles))
 });
 localStorage.setItem('agnes_lite_hist', JSON.stringify(state.history));
 renderHist();
-alert('✅ 已儲存至歷史紀錄！');
+alert('✅ 已儲存至此裝置的歷史紀錄！');
 }
 function renderHist() {
-const el = document.getElementById('histList');
+var el = document.getElementById('histList');
 document.getElementById('hCount').textContent = state.history.length + ' 筆';
 if (state.history.length === 0) {
-el.innerHTML = '尚無歷史紀錄';
+el.innerHTML = '尚無歷史紀錄（自動保存在此裝置）';
 return;
 }
 el.innerHTML = state.history.map(function(h, i) {
-const exStr = (h.exercises || []).map(function(e) { return e.name + '(' + e.reps + '/' + e.weight + ')'; }).join('、') || '無';
-const mStr = Object.values(h.muscles || {}).map(function(m) { return m.name + m.score + '分'; }).join('、') || '無';
+var exList = h.exercises || new Array();
+var exStr = exList.map(function(e) { return e.name + '(' + e.reps + '/' + e.weight + ')'; }).join('、') || '無';
+var mStr = Object.values(h.muscles || {}).map(function(m) { return m.name + m.score + '分'; }).join('、') || '無';
 return '' +
 '' +
 '📅 ' + h.tDate + ' ' + h.tTime + '｜' + h.focus + '' +
@@ -754,7 +725,7 @@ return '' +
 }).join('');
 }
 function loadHist(i) {
-const h = state.history[i];
+var h = state.history[i];
 if (!h) return;
 document.getElementById('trainee').value = h.trainee;
 document.getElementById('coach').value = h.coach;
@@ -763,12 +734,12 @@ document.getElementById('exDate').value = h.tDate;
 document.getElementById('tTime').value = h.tTime;
 state.focus = h.focus;
 state.energy = h.energy;
-state.exercises = JSON.parse(JSON.stringify(h.exercises || []));
+state.exercises = JSON.parse(JSON.stringify(h.exercises || new Array()));
 state.muscles = JSON.parse(JSON.stringify(h.muscles || {}));
-const keys = Object.keys(state.muscles);
+var keys = Object.keys(state.muscles);
 state.activeId = keys.length > 0 ? keys[0] : null;
-document.querySelectorAll('#focusRow .pill').forEach(function(b) { b.classList.toggle('active', b.dataset.v === state.focus); });
-document.querySelectorAll('#energyRow .pill').forEach(function(b) { b.classList.toggle('active', b.dataset.v === state.energy); });
+document.querySelectorAll('#focusRow .pill').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-v') === state.focus); });
+document.querySelectorAll('#energyRow .pill').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-v') === state.energy); });
 renderEx();
 refreshUI();
 buildReport(false);
@@ -779,4 +750,34 @@ if (!confirm('確定刪除此筆紀錄？')) return;
 state.history.splice(i, 1);
 localStorage.setItem('agnes_lite_hist', JSON.stringify(state.history));
 renderHist();
+}
+function copySyncCode() {
+if (state.history.length === 0) return alert('目前沒有紀錄可以複製喔！');
+var code = JSON.stringify(state.history);
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(code).then(function() {
+alert('📤 已複製所有紀錄同步碼！你可以貼到 LINE 保存，或傳到另一台裝置貼上還原。');
+}).catch(function() {
+prompt('請全選複製以下同步碼：', code);
+});
+} else {
+prompt('請全選複製以下同步碼：', code);
+}
+}
+function pasteSyncCode() {
+var code = prompt('請貼上從另一台裝置複製的同步碼：');
+if (!code) return;
+try {
+var data = JSON.parse(code);
+if (Array.isArray(data)) {
+state.history = data;
+localStorage.setItem('agnes_lite_hist', JSON.stringify(state.history));
+renderHist();
+alert('✅ 成功同步還原 ' + data.length + ' 筆訓練紀錄！');
+} else {
+alert('❌ 同步碼格式不正確');
+}
+} catch (e) {
+alert('❌ 無法讀取同步碼，請確認有完整複製。');
+}
 }
