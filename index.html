@@ -11,7 +11,6 @@
     body { margin: 0; padding: 12px 12px 60px; background: #FDF6E3; font-family: sans-serif; color: #1E2421; }
     .wrap { max-width: 720px; margin: 0 auto; }
 
-    /* 動態效果設定 */
     @keyframes popIn {
       0% { opacity: 0; transform: translateY(25px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -21,14 +20,13 @@
       50% { transform: scale(1.02); box-shadow: 5px 5px 0 #F4A900; }
     }
     .step-card { opacity: 0; }
-    .step-card.show { animation: popIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .step-card.show { animation: popIn 0.6s ease forwards; }
 
     .hd { background: #184E3B; color: #FFF8E7; border: 3px solid #1E2421; border-radius: 12px; padding: 14px 12px; text-align: center; box-shadow: 4px 4px 0 #F4A900; margin-bottom: 14px; }
     .hd-title { font-weight: bold; font-size: 1.25rem; line-height: 1.3; }
     .hd-sub { font-size: 0.86rem; color: #F4A900; margin-top: 5px; font-weight: bold; }
     .ver-tag { display: inline-block; background: #F4A900; color: #1E2421; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; border: 1.5px solid #1E2421; }
 
-    /* 封面檔案卡片樣式 */
     .cover-box { background: #FFFDF7; border: 2.5px solid #1E2421; border-radius: 14px; padding: 16px 14px; margin-bottom: 18px; box-shadow: 4px 4px 0 #184E3B; }
     .type-bar { background: #1E2421; color: #F4A900; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; min-height: 36px; }
     .cover-sec { background: #FFF8E7; border: 2px solid #184E3B; border-radius: 10px; padding: 11px 12px; margin-bottom: 11px; }
@@ -64,13 +62,13 @@
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="hd-title">Agnes舉鐵遊樂園 <span class="ver-tag">v22</span></div>
+    <div class="hd-title">Agnes舉鐵遊樂園 <span class="ver-tag">v24</span></div>
     <div class="hd-sub">教練課表登錄區</div>
   </div>
 
   <!-- 1. 獨立動態封面區 -->
   <div id="coverScreen" class="cover-box">
-    <div class="type-bar" id="typeText"></div>
+    <div class="type-bar" id="typeText">📋 歡迎來到 Agnes 訓練檔案...</div>
 
     <div class="cover-sec step-card" id="cStep1">
       <div class="cover-hd">🎯 一、體態雕塑目標</div>
@@ -100,7 +98,7 @@
     </button>
   </div>
 
-  <!-- 2. 教練課表登錄區（點擊封面按鈕後動態切換顯示） -->
+  <!-- 2. 教練課表登錄區 -->
   <div id="mainApp" style="display:none;">
     <div style="text-align:right;margin-bottom:8px;">
       <button type="button" class="btn-sm" style="margin:0;background:#FFF8E7;" onclick="showCoverAgain()">📋 重新查看 Agnes 訓練目標封面</button>
@@ -131,7 +129,10 @@
     </div>
 
     <div class="card">
-      <div class="title"><span>2. 教練手key訓練課表</span><span style="font-size:0.75rem;color:#666;">教練彼此看不到對方紀錄</span></div>
+      <div class="title">
+        <span>2. 教練訓練課表</span>
+        <span style="font-size:0.76rem;color:#D93829;">在這裡教練彼此看不到對方紀錄，但紙本看得到哦！</span>
+      </div>
       <div class="grid">
         <div><label>訓練日期</label><input type="date" id="exD"></div>
         <div><label>訓練部位</label><select id="exP"><option>臀部</option><option>大腿前側</option><option>大腿後側</option><option>背部</option><option>胸部</option><option>肩部</option><option>手臂</option><option>核心</option></select></div>
@@ -159,41 +160,6 @@
   </div>
 </div>
 
-<script>
-  function runCoverAnim() {
-    var msg = '📋 歡迎來到 Agnes 訓練檔案，請教練先閱讀以下目標與需求...';
-    var box = document.getElementById('typeText');
-    box.innerText = '';
-    var idx = 0;
-    var timer = setInterval(function() {
-      box.innerText += msg.charAt(idx);
-      idx++;
-      if (idx >= msg.length) clearInterval(timer);
-    }, 35);
-
-setTimeout(function() { document.getElementById('cStep1').classList.add('show'); }, 300);
-setTimeout(function() { document.getElementById('cStep2').classList.add('show'); }, 800);
-setTimeout(function() { document.getElementById('cStep3').classList.add('show'); }, 1300);
-setTimeout(function() { document.getElementById('cStep4').classList.add('show'); }, 1800);
-}
-
-function openWorkoutForm() {
-document.getElementById('coverScreen').style.display = 'none';
-var app = document.getElementById('mainApp');
-app.style.display = 'block';
-app.style.animation = 'popIn 0.5s ease forwards';
-window.scrollTo(0, 0);
-}
-
-function showCoverAgain() {
-document.getElementById('mainApp').style.display = 'none';
-document.getElementById('coverScreen').style.display = 'block';
-document.getElementById('cStep1').classList.remove('show');
-document.getElementById('cStep2').classList.remove('show');
-document.getElementById('cStep3').classList.remove('show');
-document.getElementById('cStep4').classList.remove('show');
-runCoverAnim();
-}
-
-runCoverAnim();
-
+<script src="app.js?v=24"></script>
+</body>
+</html>
