@@ -18,8 +18,8 @@
     .pill { padding: 6px 12px; border: 2px solid #1E2421; border-radius: 99px; background: #FFF; font-weight: bold; cursor: pointer; }
     .pill.on { background: #184E3B; color: #FFF; }
     .btn { padding: 9px 14px; border: 2px solid #1E2421; border-radius: 8px; background: #184E3B; color: #FFF; font-weight: bold; cursor: pointer; }
-    .btn-gold { background: #F4A900; color: #1E2421; width: 100%; font-size: 0.95rem; }
-    .btn-sm { padding: 4px 8px; border: 1.5px solid #1E2421; border-radius: 6px; background: #FFF; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
+    .btn-gold { background: #F4A900; color: #1E2421; width: 100%; font-size: 0.95rem; margin-top: 12px; }
+    .btn-sm { padding: 4px 8px; border: 1.5px solid #1E2421; border-radius: 6px; background: #FFF; font-weight: bold; cursor: pointer; font-size: 0.8rem; margin-top: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
     th { background: #184E3B; color: #FFF; padding: 6px; border: 1.5px solid #1E2421; }
     td { padding: 6px; border: 1.5px solid #1E2421; font-weight: bold; text-align: center; }
@@ -68,185 +68,14 @@
       <thead><tr><th>日期</th><th>部位</th><th>動作</th><th>組數次數</th><th>公斤</th><th>刪</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
-    <div style="margin-top:14px;">
-      <button type="button" class="btn btn-gold" onclick="archiveRecord()">💾 儲存至歷史紀錄（並清空準備下次）</button>
-    </div>
+    <button type="button" class="btn btn-gold" onclick="archiveRecord()">💾 儲存至歷史紀錄（並清空準備下次）</button>
   </div>
 
   <div class="card">
     <div class="title"><span>3. 已儲存的歷史訓練紀錄</span><span id="hCount">0 筆</span></div>
-    <div id="hList" style="color:#777;font-size:0.86rem;">目前尚無已封存的歷史紀錄</div>
+    <div id="hList" style="color:#777;font-size:0.86rem;">目前尚無已儲存的歷史紀錄</div>
   </div>
 </div>
-
-<script>
-  var rowsData = new Array();
-  var histData = new Array();
-
-  function loadAll() {
-    var today = new Date().toISOString().split('T').at(0);
-    var draft = null;
-    try { draft = JSON.parse(localStorage.getItem('agnes_draft_v1')); } catch (e) {}
-
-    if (draft) {
-      document.getElementById('uName').value = draft.uName || 'Agnes';
-      document.getElementById('cName').value = draft.cName || '';
-      document.getElementById('tDate').value = draft.tDate || today;
-      document.getElementById('exD').value = draft.tDate || today;
-      document.getElementById('tTime').value = draft.tTime || '';
-      restorePill('gFocus', draft.focus);
-      restorePill('gEnergy', draft.energy);
-      rowsData = draft.rows || new Array();
-    } else {
-      document.getElementById('tDate').value = today;
-      document.getElementById('exD').value = today;
-      document.getElementById('tTime').value = new Date().toTimeString().slice(0, 5);
-    }
-
-    try { histData = JSON.parse(localStorage.getItem('agnes_hist_v1')) || new Array(); } catch (e) { histData = new Array(); }
-    renderRows();
-    renderHist();
-  }
-
-  function getActivePillText(groupId) {
-    var onBtn = document.getElementById(groupId).querySelector('.pill.on');
-    return onBtn ? onBtn.innerText : '';
-  }
-
-  function restorePill(groupId, text) {
-    if (!text) return;
-    var list = document.getElementById(groupId).querySelectorAll('.pill');
-    for (var i = 0; i < list.length; i++) {
-      list.item(i).classList.toggle('on', list.item(i).innerText === text);
-    }
-  }
-
-  function autoSave() {
-    var draft = {
-      uName: document.getElementById('uName').value,
-      cName: document.getElementById('cName').value,
-      tDate: document.getElementById('tDate').value,
-      tTime: document.getElementById('tTime').value,
-      focus: getActivePillText('gFocus'),
-      energy: getActivePillText('gEnergy'),
-      rows: rowsData
-    };
-    localStorage.setItem('agnes_draft_v1', JSON.stringify(draft));
-  }
-
-  function setPill(btn, groupId) {
-    var list = document.getElementById(groupId).querySelectorAll('.pill');
-    for (var i = 0; i < list.length; i++) { list.item(i).classList.remove('on'); }
-    btn.classList.add('on');
-    autoSave();
-  }
-
-  function addRow() {
-    var n = document.getElementById('exN').value.trim();
-    if (!n) return alert('請輸入動作名稱');
-    rowsData.push({
-      d: document.getElementById('exD').value,
-      p: document.getElementById('exP').value,
-      n: n,
-      r: document.getElementById('exR').value || '-',
-      w: document.getElementById('exW').value || '-'
-    });
-    document.getElementById('exN').value = '';
-    document.getElementById('exR').value = '';
-    document.getElementById('exW').value = '';
-    renderRows();
-    autoSave();
-  }
-
-  function delRow(idx) {
-    rowsData.splice(idx, 1);
-    renderRows();
-    autoSave();
-  }
-
-  function renderRows() {
-    var tb = document.getElementById('tb');
-    var html = '';
-    for (var i = 0; i < rowsData.length; i++) {
-      var item = rowsData.at(i);
-      html += '<tr><td>' + item.d + '</td><td>' + item.p + '</td><td>' + item.n + '</td><td>' + item.r + '</td><td>' + item.w + '</td>' +
-              '<td><button type="button" onclick="delRow(' + i + ')">✕</button></td></tr>';
-    }
-    tb.innerHTML = html;
-  }
-
-  function archiveRecord() {
-    if (rowsData.length === 0 && !document.getElementById('cName').value.trim()) {
-      return alert('請先填寫教練名稱或新增至少一筆訓練動作再儲存喔！');
-    }
-    histData.unshift({
-      uName: document.getElementById('uName').value || 'Agnes',
-      cName: document.getElementById('cName').value || '教練',
-      tDate: document.getElementById('tDate').value,
-      tTime: document.getElementById('tTime').value,
-      focus: getActivePillText('gFocus'),
-      energy: getActivePillText('gEnergy'),
-      rows: JSON.parse(JSON.stringify(rowsData))
-    });
-    localStorage.setItem('agnes_hist_v1', JSON.stringify(histData));
-
-    // 清空當前動作列表與更新時間，準備下一次使用（不吃掉歷史紀錄）
-    rowsData = new Array();
-    var today = new Date().toISOString().split('T').at(0);
-    document.getElementById('tDate').value = today;
-    document.getElementById('exD').value = today;
-    document.getElementById('tTime').value = new Date().toTimeString().slice(0, 5);
-    renderRows();
-    autoSave();
-    renderHist();
-    alert('✅ 已安全儲存至下方歷史紀錄，並為你準備好空白表單！');
-  }
-
-  function renderHist() {
-    document.getElementById('hCount').innerText = histData.length + ' 筆';
-    var box = document.getElementById('hList');
-    if (histData.length === 0) {
-      box.innerHTML = '目前尚無已封存的歷史紀錄';
-      return;
-    }
-    var html = '';
-    for (var i = 0; i < histData.length; i++) {
-      var h = histData.at(i);
-      var exSummary = '';
-      for (var j = 0; j < h.rows.length; j++) {
-        var r = h.rows.at(j);
-        exSummary += '• [' + r.p + '] ' + r.n + '（' + r.r + ' / ' + r.w + '）<br>';
-      }
-html += '' +
-'' +
-'📅 ' + h.tDate + ' ' + h.tTime + '｜' + h.focus + '' +
-'教練：' + h.cName + '' +
-'' + (exSummary || '無細項動作') + '' +
-'' +
-'🔄 載入編輯 ' +
-'🗑️ 刪除';
-}
-box.innerHTML = html;
-}
-function loadBack(i) {
-var h = histData.at(i);
-if (!h) return;
-document.getElementById('uName').value = h.uName;
-document.getElementById('cName').value = h.cName;
-document.getElementById('tDate').value = h.tDate;
-document.getElementById('exD').value = h.tDate;
-document.getElementById('tTime').value = h.tTime;
-restorePill('gFocus', h.focus);
-restorePill('gEnergy', h.energy);
-rowsData = JSON.parse(JSON.stringify(h.rows));
-renderRows();
-autoSave();
-window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function delHist(i) {
-if (!confirm('確定要刪除這筆歷史紀錄嗎？')) return;
-histData.splice(i, 1);
-localStorage.setItem('agnes_hist_v1', JSON.stringify(histData));
-renderHist();
-}
-loadAll();
+<script src="app.js"></script>
+</body>
+</html>
