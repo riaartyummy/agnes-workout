@@ -131,6 +131,7 @@ function sendViaWeb3(subject, bodyText, btnEl) {
     btnEl.disabled = true;
   }
 
+
   var slash = String.fromCharCode(47);
   var endpoint = 'https:' + slash + slash + 'https://web3forms.com' + slash + 'submit';
 
