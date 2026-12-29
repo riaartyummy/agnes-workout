@@ -1,111 +1,141 @@
-(function initCoachTeachingAnimation() {
-  function mountCoachScene() {
+(function initKawaiiCoachAnimation() {
+  function mountKawaiiScene() {
     if (document.getElementById('coachSceneLayer') || !document.body) return;
 
     var style = document.createElement('style');
     style.textContent =
-      '.coach-scene-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;opacity:1}' +
-      '.coach-stage{position:absolute;bottom:16px;right:16px;width:235px;height:160px;pointer-events:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.22));user-select:none}' +
-      '.coach-stage:active{cursor:grabbing;transform:scale(1.03)}' +
+      '.coach-scene-layer{position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden;opacity:1}' +
+      '.coach-stage{position:absolute;bottom:16px;right:16px;width:245px;height:170px;pointer-events:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 5px 8px rgba(74,44,18,0.28));user-select:none}' +
+      '.coach-stage:active{cursor:grabbing;transform:scale(1.04)}' +
 
-      /* 教練指揮動作 */
-      '.coach-body{transform-origin:55px 115px;animation:coachBounce 1.2s ease-in-out infinite}' +
-      '.coach-arm{transform-origin:68px 82px;animation:coachWave 0.6s ease-in-out infinite alternate}' +
-      '.coach-bubble{animation:bubblePop 2.4s ease-in-out infinite}' +
+      /* Q版彈性律動：教練開心跳跳、舉旗喊加油 */
+      '.kawaii-coach{transform-origin:55px 140px;animation:chibiJump 1.1s ease-in-out infinite}' +
+      '.kawaii-flag{transform-origin:74px 96px;animation:flagWave 0.55s ease-in-out infinite alternate}' +
+      '.kawaii-bubble{animation:bubbleFloat 2.2s ease-in-out infinite}' +
 
-      /* 小熊學員舉重動作 */
-      '.bear-barbell{animation:barbellPress 2.4s ease-in-out infinite}' +
-      '.bear-arm-left{animation:armLeftPress 2.4s ease-in-out infinite}' +
-      '.bear-arm-right{animation:armRightPress 2.4s ease-in-out infinite}' +
-      '.bear-sweat{animation:sweatDrop 2.4s ease-in-out infinite}' +
+      /* 麻糬小熊舉重：槓鈴高高推起、小熊耳朵跟著搖晃 */
+      '.kawaii-bear{transform-origin:162px 140px;animation:bearSquish 2.2s ease-in-out infinite}' +
+      '.kawaii-barbell{animation:kawaiiPress 2.2s ease-in-out infinite}' +
+      '.kawaii-arm-l{animation:kawaiiArmL 2.2s ease-in-out infinite}' +
+      '.kawaii-arm-r{animation:kawaiiArmR 2.2s ease-in-out infinite}' +
+      '.kawaii-sparkle{animation:sparkleTwinkle 2.2s ease-in-out infinite}' +
 
-      '@keyframes coachBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
-      '@keyframes coachWave{0%{transform:rotate(-15deg)}100%{transform:rotate(25deg)}}' +
-      '@keyframes bubblePop{0%,100%{transform:scale(0.96)}50%{transform:scale(1.06)}}' +
+      '@keyframes chibiJump{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.03)}}' +
+      '@keyframes flagWave{0%{transform:rotate(-18deg)}100%{transform:rotate(22deg)}}' +
+      '@keyframes bubbleFloat{0%,100%{transform:translateY(0) scale(0.96)}50%{transform:translateY(-3px) scale(1.05)}}' +
 
-      '@keyframes barbellPress{0%,100%{transform:translateY(18px)}45%,55%{transform:translateY(-6px)}}' +
-      '@keyframes armLeftPress{0%,100%{d:path("M135 88 Q120 82 128 60")}45%,55%{d:path("M135 88 Q124 58 128 36")}}' +
-      '@keyframes armRightPress{0%,100%{d:path("M175 88 Q190 82 182 60")}45%,55%{d:path("M175 88 Q186 58 182 36")}}' +
-      '@keyframes sweatDrop{0%,35%{opacity:0;transform:translateY(0)}50%{opacity:1;transform:translateY(4px)}80%,100%{opacity:0;transform:translateY(10px)}}';
+      '@keyframes bearSquish{0%,100%{transform:scaleX(1.04) scaleY(0.96)}45%,55%{transform:scaleX(0.97) scaleY(1.04)}}' +
+      '@keyframes kawaiiPress{0%,100%{transform:translateY(20px)}45%,55%{transform:translateY(-7px)}}' +
+      '@keyframes kawaiiArmL{0%,100%{d:path("M142 104 Q124 98 132 76")}45%,55%{d:path("M142 104 Q128 72 132 49")}}' +
+      '@keyframes kawaiiArmR{0%,100%{d:path("M182 104 Q200 98 192 76")}45%,55%{d:path("M182 104 Q196 72 192 49")}}' +
+      '@keyframes sparkleTwinkle{0%,35%{opacity:0;transform:scale(0.4)}50%{opacity:1;transform:scale(1.15)}80%,100%{opacity:0;transform:scale(0.5)}}';
     document.head.appendChild(style);
 
     var layer = document.createElement('div');
     layer.id = 'coachSceneLayer';
     layer.className = 'coach-scene-layer';
     layer.innerHTML =
-      '<svg id="coachDraggableStage" class="coach-stage" viewBox="0 0 230 155">' +
-        /* 地板陰影 */
-        '<ellipse cx="55" cy="142" rx="28" ry="5" fill="#0D3326" opacity="0.35"/>' +
-        '<ellipse cx="155" cy="142" rx="36" ry="5" fill="#0D3326" opacity="0.35"/>' +
+      '<svg id="coachDraggableStage" class="coach-stage" viewBox="0 0 240 165">' +
+        /* 暖色可愛地板陰影 */
+        '<ellipse cx="56" cy="150" rx="30" ry="6" fill="#FF8A65" opacity="0.35"/>' +
+        '<ellipse cx="162" cy="150" rx="40" ry="6" fill="#FF8A65" opacity="0.35"/>' +
 
-        /* ===== 左側：高飽和度指導教練 ===== */
-        '<g class="coach-body">' +
-          /* 教練對話氣泡 */
-          '<g class="coach-bubble">' +
-            '<rect x="10" y="10" width="80" height="26" rx="13" fill="#0D3B2E" stroke="#FFB300" stroke-width="2"/>' +
-            '<polygon points="48,36 55,44 60,36" fill="#0D3B2E"/>' +
-            '<text x="50" y="27" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFD54F">1、2、推！💪</text>' +
+        /* ===== 左側：二頭身 Q 版萌教練 ===== */
+        '<g class="kawaii-coach">' +
+          /* 糖果色加油氣泡 */
+          '<g class="kawaii-bubble">' +
+            '<rect x="8" y="8" width="94" height="28" rx="14" fill="#FF4081" stroke="#FFFFFF" stroke-width="2.5"/>' +
+            '<polygon points="48,36 55,44 62,36" fill="#FF4081"/>' +
+            '<text x="55" y="26" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">加油！再一下♥</text>' +
           '</g>' +
-          /* 教練身體與深森林綠運動服 */
-          '<rect x="40" y="75" width="30" height="42" rx="12" fill="#0D3B2E" stroke="#08241C" stroke-width="1.5"/>' +
-          '<text x="55" y="98" text-anchor="middle" font-size="9" font-weight="900" fill="#FFFFFF">COACH</text>' +
-          /* 雙腳 */
-          '<line x1="48" y1="115" x2="46" y2="138" stroke="#111614" stroke-width="6.5" stroke-linecap="round"/>' +
-          '<line x1="62" y1="115" x2="64" y2="138" stroke="#111614" stroke-width="6.5" stroke-linecap="round"/>' +
-          /* 教練頭部與濃金黃鴨舌帽 */
-          '<circle cx="55" cy="60" r="14" fill="#F5B886" stroke="#8D5524" stroke-width="1.2"/>' +
-          '<path d="M41 56 C41 43, 69 43, 69 56 Z" fill="#FF8F00"/>' +
-          '<rect x="55" y="52.5" width="21" height="4.5" rx="2" fill="#E65100"/>' +
-          /* 教練五官 */
-          '<circle cx="61" cy="59" r="2.2" fill="#111"/>' +
-          '<path d="M59 65 Q63 68.5 66 64" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-          /* 胸前亮銀哨子 */
-          '<line x1="52" y1="75" x2="58" y2="85" stroke="#FFD54F" stroke-width="2"/>' +
-          '<circle cx="59" cy="86" r="3.5" fill="#ECEFF1" stroke="#455A64" stroke-width="1"/>' +
-          /* 教練揮舞手臂 */
-          '<path class="coach-arm" d="M68 82 Q82 72 86 58" stroke="#F5B886" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+
+          /* 教練短短小腳丫 */
+          '<rect x="44" y="128" width="10" height="18" rx="5" fill="#FF7043" stroke="#5D4037" stroke-width="2"/>' +
+          '<rect x="58" y="128" width="10" height="18" rx="5" fill="#FF7043" stroke="#5D4037" stroke-width="2"/>' +
+
+          /* 教練 Q 版小身體（亮薄荷綠運動服＋愛心） */
+          '<rect x="38" y="94" width="36" height="38" rx="16" fill="#00BFA5" stroke="#004D40" stroke-width="2.2"/>' +
+          '<text x="56" y="118" text-anchor="middle" font-size="13" fill="#FFF176">★</text>' +
+
+          /* 教練超大圓臉（二頭身萌比例） */
+          '<circle cx="56" cy="72" r="24" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.2"/>' +
+          /* 俏皮棕色瀏海與小呆毛 */
+          '<path d="M32 70 C32 45, 80 45, 80 70 C74 58, 64 58, 56 64 C48 58, 38 58, 32 70 Z" fill="#6D4C41" stroke="#4E342E" stroke-width="1.8"/>' +
+          '<path d="M54 48 Q58 38 65 43" stroke="#6D4C41" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+          /* 亮黃色運動頭帶 */
+          '<rect x="33" y="57" width="46" height="7" rx="3.5" fill="#FFD600" stroke="#5D4037" stroke-width="1.8"/>' +
+
+          /* 水汪汪星星大眼＋粉紅腮紅＋貓咪微笑嘴 */
+          '<circle cx="48" cy="74" r="3.5" fill="#3E2723"/>' +
+          '<circle cx="49" cy="72.8" r="1.3" fill="#FFFFFF"/>' +
+          '<circle cx="66" cy="74" r="3.5" fill="#3E2723"/>' +
+          '<circle cx="67" cy="72.8" r="1.3" fill="#FFFFFF"/>' +
+          '<ellipse cx="41" cy="79" rx="4.2" ry="2.5" fill="#FF80AB" opacity="0.85"/>' +
+          '<ellipse cx="72" cy="79" rx="4.2" ry="2.5" fill="#FF80AB" opacity="0.85"/>' +
+          '<path d="M52 80 Q54.5 83 57 80 Q59.5 83 62 80" stroke="#3E2723" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+
+          /* 教練揮舞小加油旗 */
+          '<g class="kawaii-flag">' +
+            '<path d="M74 102 Q88 94 94 82" stroke="#FFE0B2" stroke-width="7.5" stroke-linecap="round" fill="none"/>' +
+            '<line x1="94" y1="84" x2="94" y2="54" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<polygon points="94,55 116,62 94,70" fill="#FF5252" stroke="#5D4037" stroke-width="1.5"/>' +
+          '</g>' +
         '</g>' +
 
-        /* ===== 右側：深焦糖色舉重小熊學員 ===== */
-        '<g>' +
-          /* 小熊雙腳 */
-          '<line x1="145" y1="118" x2="142" y2="138" stroke="#8D5524" stroke-width="8.5" stroke-linecap="round"/>' +
-          '<line x1="165" y1="118" x2="168" y2="138" stroke="#8D5524" stroke-width="8.5" stroke-linecap="round"/>' +
-          /* 小熊身體 */
-          '<ellipse cx="155" cy="102" rx="22" ry="20" fill="#B56E38" stroke="#6D3B16" stroke-width="1.5"/>' +
-          '<ellipse cx="155" cy="104" rx="12" ry="11" fill="#FFE0B2"/>' +
-          /* 小熊耳朵與頭 */
-          '<circle cx="139" cy="54" r="8" fill="#8D5524"/>' +
-          '<circle cx="171" cy="54" r="8" fill="#8D5524"/>' +
-          '<circle cx="155" cy="70" r="19" fill="#B56E38" stroke="#6D3B16" stroke-width="1.5"/>' +
-          '<ellipse cx="155" cy="75" rx="8.5" ry="6.5" fill="#FFE0B2"/>' +
-          /* 小熊表情與紅潤臉頰 */
-          '<circle cx="148" cy="67" r="2.5" fill="#111"/>' +
-          '<circle cx="162" cy="67" r="2.5" fill="#111"/>' +
-          '<circle cx="143" cy="73" r="3.8" fill="#FF5252" opacity="0.9"/>' +
-          '<circle cx="167" cy="73" r="3.8" fill="#FF5252" opacity="0.9"/>' +
-          '<ellipse cx="155" cy="73" rx="3.2" ry="2.2" fill="#3E2723"/>' +
-          /* 努力亮藍汗滴 */
-          '<path class="bear-sweat" d="M178 58 Q182 63 178 67 Q174 63 178 58 Z" fill="#0288D1"/>' +
+        /* ===== 右側：圓滾滾麻糬小熊學員 ===== */
+        '<g class="kawaii-bear">' +
+          /* 麻糬小熊短短圓腿 */
+          '<rect x="144" y="130" width="13" height="17" rx="6.5" fill="#A16236" stroke="#4E342E" stroke-width="2.2"/>' +
+          '<rect x="167" y="130" width="13" height="17" rx="6.5" fill="#A16236" stroke="#4E342E" stroke-width="2.2"/>' +
 
-          /* 小熊左右手臂 */
-          '<path class="bear-arm-left" d="M135 88 Q120 82 128 60" stroke="#B56E38" stroke-width="7.5" stroke-linecap="round" fill="none"/>' +
-          '<path class="bear-arm-right" d="M175 88 Q190 82 182 60" stroke="#B56E38" stroke-width="7.5" stroke-linecap="round" fill="none"/>' +
+          /* 麻糬小熊胖嘟嘟身體 */
+          '<ellipse cx="162" cy="115" rx="26" ry="22" fill="#C67D46" stroke="#4E342E" stroke-width="2.2"/>' +
+          '<ellipse cx="162" cy="117" rx="15" ry="13" fill="#FFF8E1"/>' +
 
-          /* 高飽和度紅金大槓鈴 */
-          '<g class="bear-barbell">' +
-            '<rect x="102" y="39" width="106" height="5" rx="2.5" fill="#212121"/>' +
-            '<rect x="108" y="28" width="7.5" height="26" rx="3" fill="#D50000"/>' +
-            '<rect x="100" y="31" width="6.5" height="20" rx="2.5" fill="#FF8F00"/>' +
-            '<rect x="195" y="28" width="7.5" height="26" rx="3" fill="#D50000"/>' +
-            '<rect x="203" y="31" width="6.5" height="20" rx="2.5" fill="#FF8F00"/>' +
+          /* 小熊圓耳朵（內耳粉紅色） */
+          '<circle cx="141" cy="63" r="10" fill="#C67D46" stroke="#4E342E" stroke-width="2.2"/>' +
+          '<circle cx="141" cy="63" r="5" fill="#FFAB91"/>' +
+          '<circle cx="183" cy="63" r="10" fill="#C67D46" stroke="#4E342E" stroke-width="2.2"/>' +
+          '<circle cx="183" cy="63" r="5" fill="#FFAB91"/>' +
+
+          /* 麻糬小熊超大麻糬臉 */
+          '<ellipse cx="162" cy="82" rx="25" ry="21" fill="#C67D46" stroke="#4E342E" stroke-width="2.2"/>' +
+          '<ellipse cx="162" cy="87" rx="10" ry="7.5" fill="#FFF8E1"/>' +
+
+          /* 亮晶晶大眼睛＋高光白點＋超濃粉腮紅 */
+          '<circle cx="152" cy="79" r="3.6" fill="#212121"/>' +
+          '<circle cx="153.2" cy="77.8" r="1.4" fill="#FFFFFF"/>' +
+          '<circle cx="172" cy="79" r="3.6" fill="#212121"/>' +
+          '<circle cx="173.2" cy="77.8" r="1.4" fill="#FFFFFF"/>' +
+          '<ellipse cx="144" cy="85" rx="4.8" ry="2.8" fill="#FF5252" opacity="0.85"/>' +
+          '<ellipse cx="180" cy="85" rx="4.8" ry="2.8" fill="#FF5252" opacity="0.85"/>' +
+          '<ellipse cx="162" cy="84.5" rx="3.5" ry="2.4" fill="#4E342E"/>' +
+          '<path d="M158 88 Q162 91 166 88" stroke="#4E342E" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+
+          /* 舉起時的閃亮星星特效 */
+          '<text class="kawaii-sparkle" x="193" y="64" font-size="15" fill="#FFD600">✨</text>' +
+          '<text class="kawaii-sparkle" x="122" y="64" font-size="13" fill="#FF4081">♥</text>' +
+
+          /* 小熊肉球手臂 */
+          '<path class="kawaii-arm-l" d="M142 104 Q124 98 132 76" stroke="#C67D46" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
+          '<path class="kawaii-arm-r" d="M182 104 Q200 98 192 76" stroke="#C67D46" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
+
+          /* 馬卡龍粉金大槓鈴 */
+          '<g class="kawaii-barbell">' +
+            '<rect x="108" y="47" width="108" height="5.5" rx="2.7" fill="#4E342E"/>' +
+            /* 左側糖果杠片 */
+            '<rect x="114" y="35" width="9" height="29" rx="4.5" fill="#FF4081" stroke="#4E342E" stroke-width="2"/>' +
+            '<rect x="105" y="39" width="8" height="21" rx="4" fill="#FFD600" stroke="#4E342E" stroke-width="2"/>' +
+            /* 右側糖果杠片 */
+            '<rect x="201" y="35" width="9" height="29" rx="4.5" fill="#FF4081" stroke="#4E342E" stroke-width="2"/>' +
+            '<rect x="209" y="39" width="8" height="21" rx="4" fill="#FFD600" stroke="#4E342E" stroke-width="2"/>' +
           '</g>' +
         '</g>' +
       '</svg>';
 
     document.body.appendChild(layer);
 
-    /* ===== 支援平板/手機手指滑動與滑鼠拖曳 ===== */
+    /* ===== 平板/手機手指滑動拖曳 ===== */
     var stage = document.getElementById('coachDraggableStage');
     var isDragging = false;
     var startX, startY, initialLeft, initialTop;
@@ -130,34 +160,16 @@
       var point = e.touches ? e.touches[0] : e;
       var nextLeft = initialLeft + (point.clientX - startX);
       var nextTop = initialTop + (point.clientY - startY);
-
-      /* 限制不超出螢幕邊界 */
       var maxLeft = window.innerWidth - stage.offsetWidth;
       var maxTop = window.innerHeight - stage.offsetHeight;
-      nextLeft = Math.max(0, Math.min(nextLeft, maxLeft));
-      nextTop = Math.max(0, Math.min(nextTop, maxTop));
-
-      stage.style.left = nextLeft + 'px';
-      stage.style.top = nextTop + 'px';
+      stage.style.left = Math.max(0, Math.min(nextLeft, maxLeft)) + 'px';
+      stage.style.top = Math.max(0, Math.min(nextTop, maxTop)) + 'px';
     }
 
-    function onEnd() {
-      isDragging = false;
-    }
+    function onEnd() { isDragging = false; }
 
     stage.addEventListener('touchstart', onStart, { passive: false });
     window.addEventListener('touchmove', onMove, { passive: false });
     window.addEventListener('touchend', onEnd);
-
     stage.addEventListener('mousedown', onStart);
     window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onEnd);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountCoachScene);
-  } else {
-    mountCoachScene();
-  }
-})();
-
