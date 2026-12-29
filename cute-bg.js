@@ -1,5 +1,5 @@
 (function initBouncyBalloonCats() {
-  var CAT_SOURCES = ['cat1.png', 'cat2.png', 'cat3.png', 'cat4.png', 'cat5.png'];
+  var CAT_SOURCES = ['cat1.png', 'cat2.png', 'cat3.png', 'cat4.png', 'cat5.png','cat6.png'];
   var CAT_SIZE = 120; // 每隻胖貓的寬度（像素）
 
   function mountBouncyCats() {
