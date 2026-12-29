@@ -171,7 +171,8 @@
     window.addEventListener('touchend', onEnd);
     stage.addEventListener('mousedown', onStart);
     window.addEventListener('mousemove', onMove);
-window.addEventListener('mouseup', onEnd);
+
+  window.addEventListener('mouseup', onEnd);
 }
 
 if (document.readyState === 'loading') {
@@ -181,3 +182,4 @@ mountKawaiiScene();
 }
 })();
 
+  
