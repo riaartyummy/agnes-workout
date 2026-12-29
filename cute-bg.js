@@ -14,9 +14,9 @@
       /* 2. 把網頁裡的所有文字與月曆容器抬高到 z-index: 2，壓在貓咪圖案上方 */
       'body > *:not(#subtleCalBgLayer){position:relative;z-index:2}' +
 
-      /* 3. 微透貓咪夾層設為 z-index: 1（放大至 300px，夾在背景色與文字之間） */
+      /* 3. 微透貓咪夾層設為 z-index: 1（放大至 300px，透明度調深至 0.35） */
       '.subtle-cal-bg{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}' +
-      '.subtle-bg-pet{position:absolute;width:300px;height:300px;max-width:58vw;max-height:58vw;object-fit:contain;opacity:0.22;mix-blend-mode:multiply;user-select:none}' +
+      '.subtle-bg-pet{position:absolute;width:300px;height:300px;max-width:58vw;max-height:58vw;object-fit:contain;opacity:0.35;mix-blend-mode:multiply;user-select:none}' +
       '.subtle-bg-pet.pos-1{top:3%;left:2%;animation:subtleFloat1 4.8s ease-in-out infinite}' +
       '.subtle-bg-pet.pos-2{bottom:3%;right:2%;animation:subtleFloat2 5.4s ease-in-out infinite}' +
 
@@ -47,3 +47,4 @@
     mountSandwichedBg();
   }
 })();
+
