@@ -8,12 +8,12 @@
       '.coach-stage{position:absolute;bottom:16px;right:16px;width:245px;height:170px;pointer-events:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 5px 8px rgba(74,44,18,0.28));user-select:none}' +
       '.coach-stage:active{cursor:grabbing;transform:scale(1.04)}' +
 
-      /* Q版彈性律動：教練開心跳跳、舉旗喊加油 */
+      /* Q版彈性律動：Ken教練開心跳跳、舉旗喊加油 */
       '.kawaii-coach{transform-origin:55px 140px;animation:chibiJump 1.1s ease-in-out infinite}' +
       '.kawaii-flag{transform-origin:74px 96px;animation:flagWave 0.55s ease-in-out infinite alternate}' +
       '.kawaii-bubble{animation:bubbleFloat 2.2s ease-in-out infinite}' +
 
-      /* 麻糬小熊舉重：槓鈴高高推起、小熊耳朵跟著搖晃 */
+      /* 麻糬小熊舉重：槓鈴高高推起、身體Q彈律動 */
       '.kawaii-bear{transform-origin:162px 140px;animation:bearSquish 2.2s ease-in-out infinite}' +
       '.kawaii-barbell{animation:kawaiiPress 2.2s ease-in-out infinite}' +
       '.kawaii-arm-l{animation:kawaiiArmL 2.2s ease-in-out infinite}' +
@@ -40,22 +40,22 @@
         '<ellipse cx="56" cy="150" rx="30" ry="6" fill="#FF8A65" opacity="0.35"/>' +
         '<ellipse cx="162" cy="150" rx="40" ry="6" fill="#FF8A65" opacity="0.35"/>' +
 
-        /* ===== 左側：二頭身 Q 版萌教練 ===== */
+        /* ===== 左側：二頭身 Q 版 Ken 教練 ===== */
         '<g class="kawaii-coach">' +
-          /* 糖果色加油氣泡 */
+          /* Ken 專屬加油氣泡 */
           '<g class="kawaii-bubble">' +
-            '<rect x="8" y="8" width="94" height="28" rx="14" fill="#FF4081" stroke="#FFFFFF" stroke-width="2.5"/>' +
+            '<rect x="6" y="8" width="102" height="28" rx="14" fill="#FF4081" stroke="#FFFFFF" stroke-width="2.5"/>' +
             '<polygon points="48,36 55,44 62,36" fill="#FF4081"/>' +
-            '<text x="55" y="26" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">加油！再一下♥</text>' +
+            '<text x="57" y="26" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">加油，再一下！</text>' +
           '</g>' +
 
           /* 教練短短小腳丫 */
           '<rect x="44" y="128" width="10" height="18" rx="5" fill="#FF7043" stroke="#5D4037" stroke-width="2"/>' +
           '<rect x="58" y="128" width="10" height="18" rx="5" fill="#FF7043" stroke="#5D4037" stroke-width="2"/>' +
 
-          /* 教練 Q 版小身體（亮薄荷綠運動服＋愛心） */
+          /* 教練 Q 版小身體（印有 KEN 字樣） */
           '<rect x="38" y="94" width="36" height="38" rx="16" fill="#00BFA5" stroke="#004D40" stroke-width="2.2"/>' +
-          '<text x="56" y="118" text-anchor="middle" font-size="13" fill="#FFF176">★</text>' +
+          '<text x="56" y="117" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFF176">KEN</text>' +
 
           /* 教練超大圓臉（二頭身萌比例） */
           '<circle cx="56" cy="72" r="24" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.2"/>' +
@@ -65,7 +65,7 @@
           /* 亮黃色運動頭帶 */
           '<rect x="33" y="57" width="46" height="7" rx="3.5" fill="#FFD600" stroke="#5D4037" stroke-width="1.8"/>' +
 
-          /* 水汪汪星星大眼＋粉紅腮紅＋貓咪微笑嘴 */
+          /* 水汪汪星星大眼＋粉紅腮紅＋微笑嘴 */
           '<circle cx="48" cy="74" r="3.5" fill="#3E2723"/>' +
           '<circle cx="49" cy="72.8" r="1.3" fill="#FFFFFF"/>' +
           '<circle cx="66" cy="74" r="3.5" fill="#3E2723"/>' +
@@ -123,10 +123,8 @@
           /* 馬卡龍粉金大槓鈴 */
           '<g class="kawaii-barbell">' +
             '<rect x="108" y="47" width="108" height="5.5" rx="2.7" fill="#4E342E"/>' +
-            /* 左側糖果杠片 */
             '<rect x="114" y="35" width="9" height="29" rx="4.5" fill="#FF4081" stroke="#4E342E" stroke-width="2"/>' +
             '<rect x="105" y="39" width="8" height="21" rx="4" fill="#FFD600" stroke="#4E342E" stroke-width="2"/>' +
-            /* 右側糖果杠片 */
             '<rect x="201" y="35" width="9" height="29" rx="4.5" fill="#FF4081" stroke="#4E342E" stroke-width="2"/>' +
             '<rect x="209" y="39" width="8" height="21" rx="4" fill="#FFD600" stroke="#4E342E" stroke-width="2"/>' +
           '</g>' +
@@ -173,3 +171,13 @@
     window.addEventListener('touchend', onEnd);
     stage.addEventListener('mousedown', onStart);
     window.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onEnd);
+}
+
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', mountKawaiiScene);
+} else {
+mountKawaiiScene();
+}
+})();
+
