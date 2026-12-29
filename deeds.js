@@ -32,7 +32,7 @@ var BOOKED_SLOTS = {
     '.cal-btn{background:#184E3B;color:#FFF;border:1.5px solid #1E2421;border-radius:6px;padding:3px 8px;font-weight:bold;cursor:pointer;font-size:0.8rem}' +
     '.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}' +
     '.cal-wk{font-size:0.75rem;font-weight:bold;color:#FFF;background:#184E3B;padding:4px 0;border-radius:4px}' +
-    '.cal-day{background:#FFF;border:1.5px solid #CCC;border-radius:6px;min-height:54px;padding:3px 2px;font-size:0.78rem;font-weight:bold;color:#888;display:flex;flex-direction:column;justify-content:flex-start}' +
+    '.cal-day{background:#FFF;border:1.5px solid #CCC;border-radius:6px;min-height:58px;padding:3px 2px;font-size:0.78rem;font-weight:bold;color:#888;display:flex;flex-direction:column;justify-content:flex-start}' +
     '.cal-day.empty{background:transparent;border:none}' +
     '.cal-day.ok{background:#FFFDF0;border:2px solid #D93829;color:#1E2421;cursor:pointer;box-shadow:1px 1px 0 #1E2421}' +
     '.cal-day.ok.picked{background:#F4A900;border-color:#1E2421}' +
@@ -43,7 +43,7 @@ var BOOKED_SLOTS = {
     '.cal-day.coach-ok .cal-num{color:#184E3B;font-weight:900}' +
     '.cal-tag{background:#F4A900;color:#1E2421;font-size:0.65rem;line-height:1.2;padding:2px;border-radius:4px;word-break:break-all}' +
     '.cal-tag.bk{background:#888;color:#FFF}' +
-    '.cal-tag.ck{background:#184E3B;color:#FFF}' +
+    '.cal-tag.ck{background:#184E3B;color:#FFF;white-space:pre-line}' +
     '.cal-detail{margin-top:8px;background:#1E2421;color:#F4A900;padding:7px 10px;border-radius:6px;font-size:0.82rem;font-weight:bold;text-align:center}' +
     '.book-box{display:none;margin-top:10px;background:#FFF;border:2px solid #D93829;border-radius:10px;padding:10px}' +
     '.book-hd{font-weight:bold;font-size:0.88rem;color:#D93829;margin-bottom:8px}' +
@@ -107,7 +107,9 @@ var BOOKED_SLOTS = {
         var isRestOnly = (bookedInfo === '休假');
         var boxCls = isRestOnly ? 'cal-day booked' : 'cal-day coach-ok';
         var tagCls = isRestOnly ? 'cal-tag bk' : 'cal-tag ck';
-        html += '<div class="' + boxCls + '"><div class="cal-num">' + d + '</div><div class="' + tagCls + '">' + bookedInfo + '</div></div>';
+        var dispTxt = isRestOnly ? bookedInfo : formatTagText(bookedInfo);
+        html += '<div class="' + boxCls + '"><div class="cal-num">' + d + '</div><div class="' + tagCls + '">' + dispTxt + '</div></div>';
+
       } else if (slot) {
         if (!isPureTime(slot)) {
           html += '<div class="cal-day coach-ok"><div class="cal-num">' + d + '</div><div class="cal-tag ck">' + slot + '</div></div>';
