@@ -63,6 +63,17 @@ var BOOKED_SLOTS = {
   var now = new Date();
   var curY = now.getFullYear();
   var curM = now.getMonth();
+
+  var allDates = Object.keys(AVAILABLE_SLOTS).concat(Object.keys(BOOKED_SLOTS), Object.keys(localBooked));
+  if (allDates.length > 0) {
+    allDates.sort();
+    var latestParts = allDates.at(-1).split('-');
+    if (latestParts.length >= 2) {
+      curY = parseInt(latestParts.at(0), 10);
+      curM = parseInt(latestParts.at(1), 10) - 1;
+    }
+  }
+
   var selectedDate = '';
   var selectedSlot = '';
 
