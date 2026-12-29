@@ -8,9 +8,9 @@
 
     var style = document.createElement('style');
     style.textContent =
-      /* 放在文字區塊的最下方，隨頁面自然捲動、不遮擋上方任何文字 */
-      '.bottom-text-bg{position:relative;width:100%;max-width:680px;margin:-40px auto 12px auto;padding:0 12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:0;box-sizing:border-box}' +
-      '.bottom-bg-pet{width:240px;height:240px;max-width:46vw;max-height:46vw;object-fit:contain;opacity:0.38;mix-blend-mode:multiply;user-select:none}' +
+      /* 放在文字區塊的最下方，隨頁面自然捲動、加大不遮擋上方文字 */
+      '.bottom-text-bg{position:relative;width:100%;max-width:740px;margin:-30px auto 12px auto;padding:0 8px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:0;box-sizing:border-box}' +
+      '.bottom-bg-pet{width:310px;height:310px;max-width:48vw;max-height:48vw;object-fit:contain;opacity:0.55;mix-blend-mode:multiply;user-select:none}' +
       '.bottom-bg-pet.left-pet{animation:gentleFloatL 4.8s ease-in-out infinite}' +
       '.bottom-bg-pet.right-pet{animation:gentleFloatR 5.4s ease-in-out infinite}' +
 
@@ -33,7 +33,6 @@
     box.appendChild(img1);
     box.appendChild(img2);
 
-    // 優先插在主要內容容器（如 coverScreen）的最下方；若無則放在 body 最底端
     var container = document.getElementById('coverScreen') || document.body;
     container.appendChild(box);
   }
@@ -44,4 +43,3 @@
     mountBottomBg();
   }
 })();
-
