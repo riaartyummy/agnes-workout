@@ -72,6 +72,11 @@ var BOOKED_SLOTS = {
     return /^[0-9\s:：\-~～\/、,.]+$/.test(str);
   }
 
+  // 將名字與時間之間的空格轉為換行 
+  function formatTagText(str) 
+  { return str.replace(/\s+/, '\n'); 
+  } 
+
   function renderCal() {
     var firstDay = new Date(curY, curM, 1).getDay();
     var daysInMonth = new Date(curY, curM + 1, 0).getDate();
