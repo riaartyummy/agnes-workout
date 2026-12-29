@@ -1,61 +1,43 @@
-(function initCozyFixedPetsDock() {
-  var CAT_SOURCES = ['cat1.png', 'cat2.png', 'cat3.png', 'cat4.png', 'cat5.png', 'cat6.png'];
+(function initSubtleCalendarBg() {
+  // ★ 在這裡設定你要放在背景的「兩張圖片」檔名
+  var BG_IMG_1 = 'cat1.png'; // 左上背景圖
+  var BG_IMG_2 = 'cat2.png'; // 右下背景圖
 
-  function mountCozyDock() {
-    if (document.getElementById('cozyPetsDock') || !document.body) return;
+  function mountSubtleBg() {
+    if (document.getElementById('subtleCalBgLayer') || !document.body) return;
 
     var style = document.createElement('style');
     style.textContent =
-      /* 預留網頁最下方空間，確保最後一行文字也能完全滑上來不被遮住 */
-      'body{padding-bottom:92px !important}' +
+      /* 固定在底層、完全不攔截手指點擊（pointer-events: none） */
+      '.subtle-cal-bg{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}' +
+      '.subtle-bg-pet{position:absolute;width:190px;height:190px;object-fit:contain;opacity:0.22;mix-blend-mode:multiply;user-select:none}' +
+      '.subtle-bg-pet.pos-1{top:6%;left:4%;animation:subtleFloat1 4.5s ease-in-out infinite}' +
+      '.subtle-bg-pet.pos-2{bottom:6%;right:4%;animation:subtleFloat2 5.2s ease-in-out infinite}' +
 
-      /* 底部固定療癒小舞台列（整齊排成一排，不亂飛、不擋字） */
-      '.cozy-pets-dock{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;gap:6px;z-index:99999;pointer-events:none;max-width:96vw}' +
-      '.cozy-pet-unit{width:68px;height:68px;object-fit:contain;pointer-events:auto;cursor:pointer;user-select:none;mix-blend-mode:multiply;transform-origin:bottom center;transition:transform 0.2s}' +
-
-      /* 兩種溫柔療癒的定點小動作：呼吸起伏 ＋ 輕柔左右搖擺 */
-      '.cozy-anim-breath{animation:cozyBreath 2.8s ease-in-out infinite}' +
-      '.cozy-anim-sway{animation:cozySway 3.2s ease-in-out infinite}' +
-
-      /* 輕點其中一隻時，會開心地 Q 彈跳一下 */
-      '.cozy-pet-unit.happy-hop{animation:cozyHop 0.55s cubic-bezier(.34,1.56,.64,1) !important}' +
-
-      '@keyframes cozyBreath{0%,100%{transform:scaleX(1) scaleY(1)}50%{transform:scaleX(1.04) scaleY(0.95)}}' +
-      '@keyframes cozySway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}' +
-      '@keyframes cozyHop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-14px) scaleX(0.94) scaleY(1.08)}75%{transform:translateY(0) scaleX(1.06) scaleY(0.94)}100%{transform:translateY(0) scale(1)}}';
+      '@keyframes subtleFloat1{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(1deg)}}' +
+      '@keyframes subtleFloat2{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-8px) rotate(-1deg)}}';
     document.head.appendChild(style);
 
-    var dock = document.createElement('div');
-    dock.id = 'cozyPetsDock';
-    dock.className = 'cozy-pets-dock';
-    document.body.appendChild(dock);
+    var layer = document.createElement('div');
+    layer.id = 'subtleCalBgLayer';
+    layer.className = 'subtle-cal-bg';
 
-    CAT_SOURCES.forEach(function(src, index) {
-      var img = document.createElement('img');
-      img.className = 'cozy-pet-unit ' + (index % 2 === 0 ? 'cozy-anim-breath' : 'cozy-anim-sway');
-      img.src = src + '?v=1';
-      // 錯開每隻的律動節奏，看起來像各自在打盹或伸懶腰
-      img.style.animationDelay = (index * 0.45) + 's';
+    var img1 = document.createElement('img');
+    img1.className = 'subtle-bg-pet pos-1';
+    img1.src = BG_IMG_1 + '?v=1';
 
-      img.onerror = function() {
-        img.style.display = 'none';
-      };
+    var img2 = document.createElement('img');
+    img2.className = 'subtle-bg-pet pos-2';
+    img2.src = BG_IMG_2 + '?v=1';
 
-      // 輕點任何一隻，牠會原地開心地 Q 彈跳一下
-      img.addEventListener('click', function() {
-        img.classList.remove('happy-hop');
-        void img.offsetWidth; // 觸發重播動畫
-        img.classList.add('happy-hop');
-      });
-
-      dock.appendChild(img);
-    });
+    layer.appendChild(img1);
+    layer.appendChild(img2);
+    document.body.appendChild(layer);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountCozyDock);
+    document.addEventListener('DOMContentLoaded', mountSubtleBg);
   } else {
-    mountCozyDock();
+    mountSubtleBg();
   }
 })();
-
